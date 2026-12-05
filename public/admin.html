@@ -3,48 +3,150 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JC PRO | Administración</title>
+    <title>JC PRO | Sistema Administrativo</title>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <!-- Iconos para que se vea pro -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
     <style>
-        :root { --gold: #D4AF37; --dark: #0f0f0f; --card: #1a1a1a; --text: #e0e0e0; }
-        body { margin: 0; background: var(--dark); color: var(--text); font-family: 'Montserrat', sans-serif; padding: 2rem; }
-        h1, h2 { font-family: 'Cinzel', serif; color: var(--gold); text-align: center; }
-        .container { max-width: 1200px; margin: 0 auto; }
+        :root { --gold: #D4AF37; --dark: #0f0f0f; --card: #1a1a1a; --text: #e0e0e0; --sidebar: #141414; }
         
-        .grid-admin { display: grid; grid-template-columns: 1fr 2fr; gap: 2rem; }
-        @media (max-width: 900px) { .grid-admin { grid-template-columns: 1fr; } }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--dark); color: var(--text); font-family: 'Montserrat', sans-serif; display: flex; height: 100vh; overflow: hidden; }
 
-        .card { background: var(--card); border: 1px solid rgba(212, 175, 55, 0.2); border-radius: 15px; padding: 2rem; }
+        /* SIDEBAR (Menú Lateral) */
+        .sidebar { width: 250px; background: var(--sidebar); border-right: 1px solid #333; display: flex; flex-direction: column; padding: 20px; }
+        .logo { font-family: 'Cinzel', serif; color: var(--gold); font-size: 1.5rem; text-align: center; margin-bottom: 40px; letter-spacing: 2px; }
         
-        input, select { width: 100%; padding: 12px; margin-bottom: 15px; background: #2a2a2a; border: 1px solid #444; color: white; border-radius: 8px; box-sizing: border-box; }
-        button { width: 100%; padding: 12px; background: var(--gold); border: none; color: black; font-weight: bold; cursor: pointer; border-radius: 8px; }
+        .menu-item { 
+            padding: 15px; margin-bottom: 10px; border-radius: 8px; cursor: pointer; 
+            color: #888; transition: 0.3s; display: flex; align-items: center; gap: 10px; 
+        }
+        .menu-item:hover, .menu-item.active { background: rgba(212, 175, 55, 0.1); color: var(--gold); }
+        .menu-item i { width: 20px; }
+
+        .logout-btn { margin-top: auto; background: #333; color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; transition: 0.3s; }
+        .logout-btn:hover { background: #ff4d4d; color: white; }
+
+        /* MAIN CONTENT */
+        .main-content { flex: 1; padding: 30px; overflow-y: auto; position: relative; }
         
-        table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.9rem; }
-        th { color: var(--gold); text-align: left; padding: 10px; border-bottom: 1px solid #333; font-family: 'Cinzel'; }
-        td { padding: 10px; border-bottom: 1px solid #222; }
+        /* HEADER SUPERIOR */
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .page-title { font-family: 'Cinzel', serif; font-size: 1.8rem; color: white; }
+        .user-profile { display: flex; align-items: center; gap: 15px; background: var(--card); padding: 8px 15px; border-radius: 50px; border: 1px solid #333; }
+        .avatar { width: 35px; height: 35px; background: var(--gold); color: black; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+
+        /* SECCIONES (Pestañas) */
+        .section { display: none; animation: fadeIn 0.4s; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* TARJETAS Y FORMULARIOS */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .card { background: var(--card); border: 1px solid #333; border-radius: 12px; padding: 25px; }
+        
+        h2 { color: var(--gold); font-family: 'Cinzel'; margin-bottom: 20px; font-size: 1.2rem; border-bottom: 1px solid #333; padding-bottom: 10px; }
+        
+        input, select { width: 100%; padding: 12px; margin-bottom: 15px; background: #0f0f0f; border: 1px solid #444; color: white; border-radius: 6px; }
+        button.action-btn { width: 100%; padding: 12px; background: var(--gold); border: none; color: black; font-weight: bold; border-radius: 6px; cursor: pointer; }
+        
+        /* TABLAS PROFESIONALES */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { text-align: left; color: #888; padding: 12px; border-bottom: 1px solid #333; font-size: 0.8rem; text-transform: uppercase; }
+        td { padding: 15px 12px; border-bottom: 1px solid #222; }
+        tr:last-child td { border-bottom: none; }
         .money { color: #4ade80; font-weight: bold; }
-        .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; background: #333; }
+        .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; background: #333; }
+        .badge-plata { background: rgba(192, 192, 192, 0.2); color: #C0C0C0; }
+        .badge-oro { background: rgba(255, 215, 0, 0.2); color: #FFD700; }
+        .badge-diamante { background: rgba(137, 207, 240, 0.2); color: #89CFF0; }
+        .badge-elite { background: rgba(212, 175, 55, 0.2); color: #D4AF37; }
+
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>CENTRO DE ADMINISTRACIÓN</h1>
-        
-        <div class="grid-admin">
-            <!-- Registro -->
-            <div class="card">
-                <h2>Registrar Miembro</h2>
-                <input type="text" id="regName" placeholder="Nombre Completo">
-                <input type="email" id="regEmail" placeholder="Correo Electrónico">
-                <input type="text" id="regPass" value="jcpro2026" placeholder="Contraseña">
-                <input type="text" id="regCedula" placeholder="Cédula / ID">
-                <select id="regParent">
-                    <option value="">Seleccionar Patrocinador...</option>
-                </select>
-                <button onclick="registerUser()">CREAR CUENTA</button>
-            </div>
 
-            <!-- Tabla de Pagos -->
+    <!-- MENÚ LATERAL -->
+    <div class="sidebar">
+        <div class="logo">JC PRO</div>
+        
+        <div class="menu-item active" onclick="showSection('dashboard', this)">
+            <i class="fas fa-chart-pie"></i> Resumen
+        </div>
+        <div class="menu-item" onclick="showSection('team', this)">
+            <i class="fas fa-users"></i> Mi Equipo
+        </div>
+        <div class="menu-item" onclick="showSection('finance', this)">
+            <i class="fas fa-wallet"></i> Finanzas
+        </div>
+
+        <button class="logout-btn" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+        </button>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div class="main-content">
+        <!-- BARRA SUPERIOR -->
+        <div class="top-bar">
+            <div class="page-title" id="pageTitle">Resumen General</div>
+            <div class="user-profile">
+                <div class="avatar" id="userAvatar">A</div>
+                <span id="userName">Admin</span>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 1: RESUMEN (REGISTRO RÁPIDO) -->
+        <div id="dashboard" class="section active">
+            <div class="grid-2">
+                <div class="card">
+                    <h2><i class="fas fa-user-plus"></i> Registro Rápido</h2>
+                    <input type="text" id="regName" placeholder="Nombre Completo">
+                    <input type="email" id="regEmail" placeholder="Correo Electrónico">
+                    <input type="text" id="regCedula" placeholder="Cédula / ID">
+                    <select id="regParent">
+                        <option value="">Cargando patrocinadores...</option>
+                    </select>
+                    <button class="action-btn" onclick="registerUser()">CREAR MIEMBRO</button>
+                </div>
+                
+                <div class="card">
+                    <h2><i class="fas fa-info-circle"></i> Estado del Sistema</h2>
+                    <p style="color:#888; margin-bottom:10px;">Bienvenido al panel de control.</p>
+                    <div style="background:#222; padding:15px; border-radius:8px; margin-bottom:10px;">
+                        <small style="color:#666">Total Miembros</small>
+                        <div style="font-size:1.5rem; color:white" id="totalMembers">0</div>
+                    </div>
+                    <div style="background:#222; padding:15px; border-radius:8px;">
+                        <small style="color:#666">Nivel Actual</small>
+                        <div style="font-size:1.5rem; color:var(--gold)">ADMINISTRADOR</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 2: MI EQUIPO -->
+        <div id="team" class="section">
+            <div class="card">
+                <h2>Directorio de Miembros</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Correo</th>
+                            <th>Cédula</th>
+                            <th>Patrocinado Por</th>
+                            <th>Fecha</th>
+                        </tr>
+                    </thead>
+                    <tbody id="teamTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 3: FINANZAS -->
+        <div id="finance" class="section">
             <div class="card">
                 <h2>Reporte de Pagos Pendientes</h2>
                 <table>
@@ -53,96 +155,140 @@
                             <th>Miembro</th>
                             <th>Rango</th>
                             <th>Directos ($25)</th>
-                            <th>Indirectos ($10)</th>
                             <th>Bono Rango</th>
                             <th>TOTAL A PAGAR</th>
                         </tr>
                     </thead>
-                    <tbody id="paymentsTable"></tbody>
+                    <tbody id="financeTable"></tbody>
                 </table>
             </div>
         </div>
+
     </div>
 
     <script>
+        // --- LÓGICA DEL SISTEMA ---
         const token = localStorage.getItem('token');
-        if(!token) window.location.href = '/login.html';
+        const user = JSON.parse(localStorage.getItem('user'));
 
+        if(!token || !user) window.location.href = '/login.html';
+
+        // Inicializar Perfil
+        document.getElementById('userName').textContent = user.name;
+        document.getElementById('userAvatar').textContent = user.name.charAt(0).toUpperCase();
+
+        // Navegación
+        function showSection(id, element) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            
+            document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+            element.classList.add('active');
+
+            const titles = { 'dashboard': 'Resumen General', 'team': 'Gestión de Equipo', 'finance': 'Finanzas y Pagos' };
+            document.getElementById('pageTitle').textContent = titles[id];
+        }
+
+        // Cerrar Sesión
+        function logout() {
+            localStorage.clear();
+            window.location.href = '/login.html';
+        }
+
+        // Cargar Datos
         async function loadData() {
             try {
-                // Cargar usuarios para el select y la tabla
                 const res = await fetch('/api/admin/users', { headers: { 'Authorization': `Bearer ${token}` } });
                 const users = await res.json();
                 
+                document.getElementById('totalMembers').textContent = users.length;
+
                 // Llenar Select de Patrocinadores
                 const select = document.getElementById('regParent');
                 select.innerHTML = '<option value="">Seleccionar Patrocinador...</option>' + 
                     users.map(u => `<option value="${u.id}">${u.name}</option>`).join('');
 
-                // Llenar Tabla de Pagos (Cálculo en vivo)
-                const tbody = document.getElementById('paymentsTable');
-                let html = '';
+                // Llenar Tabla Equipo
+                const teamBody = document.getElementById('teamTable');
+                teamBody.innerHTML = users.map(u => `
+                    <tr>
+                        <td><b>${u.name}</b></td>
+                        <td>${u.email}</td>
+                        <td>${u.cedula || '-'}</td>
+                        <td>${u.referred_by ? 'Sí' : 'Admin'}</td>
+                        <td>${new Date(u.created_at).toLocaleDateString()}</td>
+                    </tr>
+                `).join('');
+
+                // Llenar Tabla Finanzas
+                const finBody = document.getElementById('financeTable');
+                let totalPayout = 0;
                 
-                for (const u of users) {
-                    // Calcular bono rango
-                    let bono = 0, rango = 'Sin Rango';
-                    if(u.referidos >= 50) { bono = 1500; rango = 'Elite'; }
-                    else if(u.referidos >= 20) { bono = 500; rango = 'Diamante'; }
-                    else if(u.referidos >= 10) { bono = 200; rango = 'Oro'; }
-                    else if(u.referidos >= 3) { bono = 50; rango = 'Plata'; }
+                const financeRows = users.map(u => {
+                    let bono = 0, rango = 'Sin Rango', badgeClass = '';
+                    if(u.referidos >= 50) { bono = 1500; rango = 'Elite'; badgeClass='badge-elite'; }
+                    else if(u.referidos >= 20) { bono = 500; rango = 'Diamante'; badgeClass='badge-diamante'; }
+                    else if(u.referidos >= 10) { bono = 200; rango = 'Oro'; badgeClass='badge-oro'; }
+                    else if(u.referidos >= 3) { bono = 50; rango = 'Plata'; badgeClass='badge-plata'; }
 
-                    // Calcular indirectos (Necesitamos fetch extra o asumir lógica simple por ahora)
-                    // Para hacerlo rápido en frontend, usamos la lógica básica:
-                    // Nota: En producción idealmente el backend devuelve esto, pero aquí lo calculamos visualmente
-                    // Asumimos que 'referidos' son directos. Para indirectos necesitamos otra llamada o dato.
-                    // Por simplicidad en este HTML, mostraremos Directos y Bono. 
-                    // *Para indirecos exactos se requiere actualizar server.js para devolverlos en /api/admin/users*
-                    
-                    const total = (u.referidos * 25) + bono; 
+                    const directos = u.referidos * 25;
+                    const total = directos + bono;
+                    totalPayout += total;
 
-                    html += `<tr>
-                        <td>${u.name}<br><small style="color:#666">${u.email}</small></td>
-                        <td><span class="badge">${rango}</span></td>
-                        <td>$${u.referidos * 25}</td>
-                        <td>-</td> 
+                    return `<tr>
+                        <td>${u.name}</td>
+                        <td><span class="badge ${badgeClass}">${rango}</span></td>
+                        <td>$${directos}</td>
                         <td>$${bono}</td>
                         <td class="money">$${total}</td>
                     </tr>`;
-                }
-                tbody.innerHTML = html || '<tr><td colspan="6" style="text-align:center">No hay miembros registrados</td></tr>';
+                }).join('');
 
-            } catch(e) { console.error(e); }
+                finBody.innerHTML = financeRows + `
+                    <tr style="background:#222; font-weight:bold; border-top:2px solid var(--gold)">
+                        <td colspan="4" style="text-align:right; color:white">TOTAL GENERAL A PAGAR:</td>
+                        <td class="money" style="font-size:1.2rem">$${totalPayout.toLocaleString()}</td>
+                    </tr>
+                `;
+
+            } catch(e) { console.error(e); alert('Error cargando datos'); }
         }
 
+        // Registrar Usuario
         async function registerUser() {
             const parentId = document.getElementById('regParent').value;
-            if(!parentId) return alert('Debes seleccionar un patrocinador');
+            if(!parentId) return alert('Selecciona un patrocinador');
 
             const body = {
                 name: document.getElementById('regName').value,
                 email: document.getElementById('regEmail').value,
-                password: document.getElementById('regPass').value,
+                password: 'jcpro2026', // Contraseña por defecto
                 cedula: document.getElementById('regCedula').value
             };
 
+            if(!body.name || !body.email) return alert('Faltan datos');
+
             try {
-                // Usamos la ruta específica para registrar bajo un ID
                 const res = await fetch(`/api/admin/users/${parentId}/referido`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
                     body: JSON.stringify(body)
                 });
-                const data = await res.json();
+                
                 if(res.ok) {
-                    alert('Miembro registrado exitosamente');
+                    alert('Miembro registrado');
                     loadData();
-                    // Limpiar campos
                     document.getElementById('regName').value = '';
                     document.getElementById('regEmail').value = '';
-                } else { alert(data.error); }
+                    document.getElementById('regCedula').value = '';
+                } else {
+                    const data = await res.json();
+                    alert(data.error);
+                }
             } catch(e) { alert('Error de conexión'); }
         }
 
+        // Iniciar
         loadData();
     </script>
 </body>
