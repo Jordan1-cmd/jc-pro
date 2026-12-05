@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JC PRO - Panel Admin</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-icon"><i class="fas fa-crown"></i></div>
+        <h1>JC PRO</h1>
+        <p>Administración</p>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-section="usuarios"><i class="fas fa-users"></i><span>Usuarios</span></a>
+        <a href="#" class="nav-item" data-section="pagos"><i class="fas fa-money-bill-wave"></i><span>Pagos Pendientes</span></a>
+        <a href="#" class="nav-item" data-section="arbol"><i class="fas fa-sitemap"></i><span>Árbol de Red</span></a>
+        <a href="#" class="nav-item" data-section="estadisticas"><i class="fas fa-chart-line"></i><span>Estadísticas</span></a>
+        <a href="#" class="nav-item" data-section="configuracion"><i class="fas fa-cog"></i><span>Configuración</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <button id="logoutBtn" class="btn-logout"><i class="fas fa-sign-out-alt"></i><span>Cerrar Sesión</span></button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="top-header">
+        <div class="header-title">
+          <h2 id="pageTitle">Panel de Administración</h2>
+          <p id="pageSubtitle">Gestiona los miembros de tu red</p>
+        </div>
+        <div class="header-actions">
+          <div class="admin-profile">
+            <div class="avatar"><i class="fas fa-user-shield"></i></div>
+            <span>Administrador</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="content-wrapper">
+        <div id="section-usuarios" class="section-content">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon gold"><i class="fas fa-users"></i></div>
+              <div class="stat-content">
+                <h3>Total Usuarios</h3>
+                <div class="stat-number gold-text" id="totalUsers">0</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon green"><i class="fas fa-dollar-sign"></i></div>
+              <div class="stat-content">
+                <h3>Comisiones Totales</h3>
+                <div class="stat-number green-text" id="totalComisiones">$0</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon purple"><i class="fas fa-crown"></i></div>
+              <div class="stat-content">
+                <h3>Nivel Elite</h3>
+                <div class="stat-number" id="totalElite">0</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2><i class="fas fa-user-plus"></i> Registrar Nuevo Miembro</h2>
+              <p>Crea una cuenta para un nuevo integrante de la red</p>
+            </div>
+            <form id="registerForm">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="name"><i class="fas fa-user"></i> Nombre Completo</label>
+                  <input type="text" id="name" required placeholder="Ej: Jimmy Pérez">
+                </div>
+                <div class="form-group">
+                  <label for="email"><i class="fas fa-envelope"></i> Correo Electrónico</label>
+                  <input type="email" id="email" required placeholder="ejemplo@correo.com">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="cedula"><i class="fas fa-id-card"></i> Cédula</label>
+                  <input type="text" id="cedula" required placeholder="Ej: 1234567890">
+                </div>
+                <div class="form-group">
+                  <label for="telefono"><i class="fas fa-phone"></i> Número de Celular</label>
+                  <input type="tel" id="telefono" required placeholder="Ej: 3001234567">
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="password"><i class="fas fa-lock"></i> Contraseña</label>
+                <input type="password" id="password" required placeholder="Mínimo 6 caracteres">
+              </div>
+              <button type="submit" class="btn-primary">
+                <i class="fas fa-plus-circle"></i> Registrar Miembro
+              </button>
+              <div id="registerMessage"></div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2><i class="fas fa-users"></i> Miembros Registrados</h2>
+              <p>Haz clic en un miembro para ver sus detalles</p>
+            </div>
+            <div id="usersList"></div>
+          </div>
+        </div>
+
+        <div id="section-pagos" class="section-content" style="display: none;">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon gold"><i class="fas fa-file-invoice-dollar"></i></div>
+              <div class="stat-content">
+                <h3>Total a Pagar</h3>
+                <div class="stat-number gold-text" id="totalPagar">$0</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon green"><i class="fas fa-users"></i></div>
+              <div class="stat-content">
+                <h3>Usuarios con Pago</h3>
+                <div class="stat-number green-text" id="usuariosConPago">0</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon purple"><i class="fas fa-chart-pie"></i></div>
+              <div class="stat-content">
+                <h3>Pago Promedio</h3>
+                <div class="stat-number" id="pagoPromedio">$0</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2><i class="fas fa-money-bill-wave"></i> Pagos Pendientes por Usuario</h2>
+              <p>Monto que debes pagarle a cada miembro de la red</p>
+            </div>
+            <div id="pagosList"></div>
+          </div>
+        </div>
+
+        <div id="section-arbol" class="section-content" style="display: none;">
+          <div class="card">
+            <div class="card-header">
+              <h2><i class="fas fa-sitemap"></i> Árbol de la Red</h2>
+              <p>Estructura jerárquica de todos los miembros</p>
+            </div>
+            <div id="treeContainer"></div>
+          </div>
+        </div>
+
+        <div id="section-estadisticas" class="section-content" style="display: none;">
+          <div class="card">
+            <div class="card-header">
+              <h2><i class="fas fa-chart-bar"></i> Estadísticas Generales</h2>
+            </div>
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-icon gold"><i class="fas fa-users"></i></div>
+                <div class="stat-content">
+                  <h3>Total Registrados</h3>
+                  <div class="stat-number gold-text" id="statTotal">0</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon green"><i class="fas fa-dollar-sign"></i></div>
+                <div class="stat-content">
+                  <h3>Comisiones Pagadas</h3>
+                  <div class="stat-number green-text" id="statComisiones">$0</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon purple"><i class="fas fa-trophy"></i></div>
+                <div class="stat-content">
+                  <h3>Promedio Referidos</h3>
+                  <div class="stat-number" id="statPromedio">0</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="section-configuracion" class="section-content" style="display: none;">
+          <div class="card">
+            <div class="card-header">
+              <h2><i class="fas fa-cog"></i> Configuración del Sistema</h2>
+            </div>
+            <div style="padding: 20px; color: var(--gray);">
+              <h3 style="color: var(--gold); margin-bottom: 15px;">Sistema de Comisiones</h3>
+              <ul style="margin-left: 20px; line-height: 2;">
+                <li>💰 <strong>Venta Directa:</strong> $25 por cada referido directo</li>
+                <li>🔗 <strong>Venta Indirecta:</strong> $10 por cada referido de tus referidos</li>
+                <li>⚡ <strong>Bono de Activación:</strong> $4 por cada sub-referido que se active</li>
+              </ul>
+              <h3 style="color: var(--gold); margin: 25px 0 15px;">Sistema de Rangos</h3>
+              <ul style="margin-left: 20px; line-height: 2;">
+                <li>🥈 <strong>Plata:</strong> 3 referidos - $50</li>
+                <li>🥇 <strong>Oro:</strong> 10 referidos - $200</li>
+                <li>💎 <strong>Diamante:</strong> 20 referidos - $500</li>
+                <li>👑 <strong>Elite:</strong> 50 referidos - $1,500</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div id="userDetailModal" class="modal" style="display: none;">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h2 id="modalUserName">Detalle del Usuario</h2>
+              <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+              <div class="user-detail-info">
+                <div class="detail-item">
+                  <label>Correo:</label>
+                  <span id="modalUserEmail"></span>
+                </div>
+                <div class="detail-item">
+                  <label>Cédula:</label>
+                  <span id="modalUserCedula"></span>
+                </div>
+                <div class="detail-item">
+                  <label>Teléfono:</label>
+                  <span id="modalUserTelefono"></span>
+                </div>
+                <div class="detail-item">
+                  <label>Registrado:</label>
+                  <span id="modalUserDate"></span>
+                </div>
+                <div class="detail-item">
+                  <label>Referidos:</label>
+                  <span id="modalUserReferidos" class="gold-text"></span>
+                </div>
+                <div class="detail-item">
+                  <label>Rango:</label>
+                  <span id="modalUserRango"></span>
+                </div>
+                <div class="detail-item">
+                  <label>💰 Venta Directa ($25 c/u):</label>
+                  <span id="modalComisionDirecta" class="green-text"></span>
+                </div>
+                <div class="detail-item">
+                  <label>🔗 Venta Indirecta ($10 c/u):</label>
+                  <span id="modalComisionIndirecta" class="green-text"></span>
+                </div>
+                <div class="detail-item">
+                  <label>🏆 Bono de Rango:</label>
+                  <span id="modalPagoRango" style="color: var(--gold);"></span>
+                </div>
+                <div class="detail-item" style="border-left-color: var(--red); background: rgba(231, 76, 60, 0.1);">
+                  <label style="color: var(--red); font-weight: 700;">💵 TOTAL A PAGAR:</label>
+                  <span id="modalUserPago" style="color: var(--red); font-size: 1.5em; font-weight: 900;"></span>
+                </div>
+              </div>
+
+              <div class="modal-section">
+                <h3><i class="fas fa-user-plus"></i> Añadir Referido a este Usuario</h3>
+                <form id="addReferidoForm">
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label>Nombre</label>
+                      <input type="text" id="referidoName" required>
+                    </div>
+                    <div class="form-group">
+                      <label>Correo</label>
+                      <input type="email" id="referidoEmail" required>
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label>Cédula</label>
+                      <input type="text" id="referidoCedula" required>
+                    </div>
+                    <div class="form-group">
+                      <label>Teléfono</label>
+                      <input type="tel" id="referidoTelefono" required>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="referidoPassword" required>
+                  </div>
+                  <button type="submit" class="btn-primary">
+                    <i class="fas fa-plus"></i> Añadir Referido
+                  </button>
+                  <div id="addReferidoMessage"></div>
+                </form>
+              </div>
+
+              <div class="modal-section">
+                <h3><i class="fas fa-users"></i> Referidos de este Usuario</h3>
+                <div id="modalReferidosList"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="js/admin.js"></script>
+</body>
+</html>
