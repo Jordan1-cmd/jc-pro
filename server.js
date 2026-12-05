@@ -1,5 +1,5 @@
 const express = require('express');
-const path = require('path'); // <--- AGREGADO: Necesario para rutas de archivos
+const path = require('path');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const cors = require('cors');
@@ -9,11 +9,16 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const SECRET_KEY = 'jc_pro_secret_2026';
 
-app.use(cors());
+// --- AQUÍ ESTÁ LA CORRECCIÓN DE CORS ---
+app.use(cors({
+  origin: '*',
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
+// ----------------------------------------
+
 app.use(express.json());
 app.set('trust proxy', 1);
-
-// <--- AGREGADO: Esta línea le dice a Express dónde están tus archivos HTML/CSS/JS
 app.use(express.static(path.join(__dirname, 'public')));
 
 function authenticateToken(req, res, next) {
