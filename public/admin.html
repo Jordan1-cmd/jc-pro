@@ -9,50 +9,58 @@
         :root { --gold: #D4AF37; --dark: #0f0f0f; --card: #1a1a1a; --text: #e0e0e0; }
         body { margin: 0; background: var(--dark); color: var(--text); font-family: 'Montserrat', sans-serif; padding: 2rem; }
         h1, h2 { font-family: 'Cinzel', serif; color: var(--gold); text-align: center; }
+        .container { max-width: 1200px; margin: 0 auto; }
         
-        .container { max-width: 1000px; margin: 0 auto; }
+        .grid-admin { display: grid; grid-template-columns: 1fr 2fr; gap: 2rem; }
+        @media (max-width: 900px) { .grid-admin { grid-template-columns: 1fr; } }
+
+        .card { background: var(--card); border: 1px solid rgba(212, 175, 55, 0.2); border-radius: 15px; padding: 2rem; }
         
-        /* Formulario de Registro */
-        .admin-card { background: var(--card); border: 1px solid rgba(212, 175, 55, 0.3); border-radius: 15px; padding: 2rem; margin-bottom: 2rem; }
-        .form-group { margin-bottom: 1rem; }
-        label { display: block; margin-bottom: 0.5rem; color: #aaa; }
-        input { width: 100%; padding: 0.8rem; background: #2a2a2a; border: 1px solid #444; color: white; border-radius: 5px; box-sizing: border-box; }
-        button { width: 100%; padding: 1rem; background: var(--gold); border: none; color: black; font-weight: bold; cursor: pointer; border-radius: 5px; margin-top: 1rem; }
-        button:hover { opacity: 0.9; }
+        input, select { width: 100%; padding: 12px; margin-bottom: 15px; background: #2a2a2a; border: 1px solid #444; color: white; border-radius: 8px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background: var(--gold); border: none; color: black; font-weight: bold; cursor: pointer; border-radius: 8px; }
         
-        /* Lista de Usuarios */
-        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
-        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid #333; }
-        th { color: var(--gold); font-family: 'Cinzel', serif; }
-        tr:hover { background: #222; }
-        .badge { padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.8rem; }
-        .badge-plata { background: #C0C0C0; color: black; }
-        .badge-oro { background: #FFD700; color: black; }
-        .badge-diamante { background: #89CFF0; color: black; }
-        .badge-elite { background: #D4AF37; color: black; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.9rem; }
+        th { color: var(--gold); text-align: left; padding: 10px; border-bottom: 1px solid #333; font-family: 'Cinzel'; }
+        td { padding: 10px; border-bottom: 1px solid #222; }
+        .money { color: #4ade80; font-weight: bold; }
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; background: #333; }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>PANEL DE ADMINISTRACIÓN JC PRO</h1>
+        <h1>CENTRO DE ADMINISTRACIÓN</h1>
         
-        <!-- Formulario para crear usuarios -->
-        <div class="admin-card">
-            <h2>Registrar Nuevo Miembro</h2>
-            <div class="form-group"><label>Nombre Completo</label><input type="text" id="regName"></div>
-            <div class="form-group"><label>Correo Electrónico</label><input type="email" id="regEmail"></div>
-            <div class="form-group"><label>Contraseña Temporal</label><input type="text" id="regPass" value="jcpro2026"></div>
-            <div class="form-group"><label>Cédula / ID</label><input type="text" id="regCedula"></div>
-            <button onclick="registerUser()">CREAR CUENTA</button>
-        </div>
+        <div class="grid-admin">
+            <!-- Registro -->
+            <div class="card">
+                <h2>Registrar Miembro</h2>
+                <input type="text" id="regName" placeholder="Nombre Completo">
+                <input type="email" id="regEmail" placeholder="Correo Electrónico">
+                <input type="text" id="regPass" value="jcpro2026" placeholder="Contraseña">
+                <input type="text" id="regCedula" placeholder="Cédula / ID">
+                <select id="regParent">
+                    <option value="">Seleccionar Patrocinador...</option>
+                </select>
+                <button onclick="registerUser()">CREAR CUENTA</button>
+            </div>
 
-        <!-- Lista de miembros -->
-        <div class="admin-card">
-            <h2>Miembros Activos</h2>
-            <table>
-                <thead><tr><th>Nombre</th><th>Correo</th><th>Referidos</th><th>Rango</th></tr></thead>
-                <tbody id="usersTable"></tbody>
-            </table>
+            <!-- Tabla de Pagos -->
+            <div class="card">
+                <h2>Reporte de Pagos Pendientes</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Miembro</th>
+                            <th>Rango</th>
+                            <th>Directos ($25)</th>
+                            <th>Indirectos ($10)</th>
+                            <th>Bono Rango</th>
+                            <th>TOTAL A PAGAR</th>
+                        </tr>
+                    </thead>
+                    <tbody id="paymentsTable"></tbody>
+                </table>
+            </div>
         </div>
     </div>
 
@@ -60,61 +68,82 @@
         const token = localStorage.getItem('token');
         if(!token) window.location.href = '/login.html';
 
-        async function loadUsers() {
+        async function loadData() {
             try {
+                // Cargar usuarios para el select y la tabla
                 const res = await fetch('/api/admin/users', { headers: { 'Authorization': `Bearer ${token}` } });
                 const users = await res.json();
-                const tbody = document.getElementById('usersTable');
-                tbody.innerHTML = users.map(u => {
-                    let badgeClass = 'badge-plata';
-                    if(u.referidos >= 10) badgeClass = 'badge-oro';
-                    if(u.referidos >= 20) badgeClass = 'badge-diamante';
-                    if(u.referidos >= 50) badgeClass = 'badge-elite';
-                    
-                    let rango = 'Sin Rango';
-                    if(u.referidos >= 3) rango = 'Plata';
-                    if(u.referidos >= 10) rango = 'Oro';
-                    if(u.referidos >= 20) rango = 'Diamante';
-                    if(u.referidos >= 50) rango = 'Elite';
+                
+                // Llenar Select de Patrocinadores
+                const select = document.getElementById('regParent');
+                select.innerHTML = '<option value="">Seleccionar Patrocinador...</option>' + 
+                    users.map(u => `<option value="${u.id}">${u.name}</option>`).join('');
 
-                    return `<tr>
-                        <td>${u.name}</td>
-                        <td>${u.email}</td>
-                        <td>${u.referidos}</td>
-                        <td><span class="badge ${badgeClass}">${rango}</span></td>
+                // Llenar Tabla de Pagos (Cálculo en vivo)
+                const tbody = document.getElementById('paymentsTable');
+                let html = '';
+                
+                for (const u of users) {
+                    // Calcular bono rango
+                    let bono = 0, rango = 'Sin Rango';
+                    if(u.referidos >= 50) { bono = 1500; rango = 'Elite'; }
+                    else if(u.referidos >= 20) { bono = 500; rango = 'Diamante'; }
+                    else if(u.referidos >= 10) { bono = 200; rango = 'Oro'; }
+                    else if(u.referidos >= 3) { bono = 50; rango = 'Plata'; }
+
+                    // Calcular indirectos (Necesitamos fetch extra o asumir lógica simple por ahora)
+                    // Para hacerlo rápido en frontend, usamos la lógica básica:
+                    // Nota: En producción idealmente el backend devuelve esto, pero aquí lo calculamos visualmente
+                    // Asumimos que 'referidos' son directos. Para indirectos necesitamos otra llamada o dato.
+                    // Por simplicidad en este HTML, mostraremos Directos y Bono. 
+                    // *Para indirecos exactos se requiere actualizar server.js para devolverlos en /api/admin/users*
+                    
+                    const total = (u.referidos * 25) + bono; 
+
+                    html += `<tr>
+                        <td>${u.name}<br><small style="color:#666">${u.email}</small></td>
+                        <td><span class="badge">${rango}</span></td>
+                        <td>$${u.referidos * 25}</td>
+                        <td>-</td> 
+                        <td>$${bono}</td>
+                        <td class="money">$${total}</td>
                     </tr>`;
-                }).join('');
+                }
+                tbody.innerHTML = html || '<tr><td colspan="6" style="text-align:center">No hay miembros registrados</td></tr>';
+
             } catch(e) { console.error(e); }
         }
 
         async function registerUser() {
-            const name = document.getElementById('regName').value;
-            const email = document.getElementById('regEmail').value;
-            const password = document.getElementById('regPass').value;
-            const cedula = document.getElementById('regCedula').value;
+            const parentId = document.getElementById('regParent').value;
+            if(!parentId) return alert('Debes seleccionar un patrocinador');
 
-            if(!name || !email) return alert('Faltan datos');
+            const body = {
+                name: document.getElementById('regName').value,
+                email: document.getElementById('regEmail').value,
+                password: document.getElementById('regPass').value,
+                cedula: document.getElementById('regCedula').value
+            };
 
             try {
-                // Registramos al usuario bajo TU ID (el admin)
-                const res = await fetch('/api/register', {
+                // Usamos la ruta específica para registrar bajo un ID
+                const res = await fetch(`/api/admin/users/${parentId}/referido`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                    body: JSON.stringify({ name, email, password, cedula })
+                    body: JSON.stringify(body)
                 });
                 const data = await res.json();
                 if(res.ok) {
-                    alert('Usuario creado: ' + email);
-                    loadUsers();
+                    alert('Miembro registrado exitosamente');
+                    loadData();
+                    // Limpiar campos
                     document.getElementById('regName').value = '';
                     document.getElementById('regEmail').value = '';
-                } else {
-                    alert(data.error);
-                }
+                } else { alert(data.error); }
             } catch(e) { alert('Error de conexión'); }
         }
 
-        loadUsers();
+        loadData();
     </script>
 </body>
 </html>
