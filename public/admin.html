@@ -142,10 +142,14 @@
                     <h2><i class="fas fa-user-plus"></i> Registro Rápido</h2>
                     <input type="text" id="regName" placeholder="Nombre Completo">
                     <input type="email" id="regEmail" placeholder="Correo Electrónico">
+                    
+                    <!-- CAMPO DE CONTRASEÑA PERSONALIZABLE -->
+                    <input type="text" id="regPass" value="JCpro2026!" placeholder="Contraseña del Cliente">
+                    
                     <input type="tel" id="regPhone" placeholder="Número Celular">
                     <input type="text" id="regCedula" placeholder="Cédula / ID">
                     
-                    <!-- AQUÍ APARECERÁS TÚ SIEMPRE PRIMERO -->
+                    <!-- DROPDOWN INTELIGENTE (Tú siempre primero) -->
                     <select id="regParent">
                         <option value="">Cargando patrocinadores...</option>
                     </select>
@@ -230,7 +234,7 @@
 
     </div>
 
-    <!-- SCRIPT COMPLETO CON LA CORRECCIÓN DEL PATROCINADOR -->
+    <!-- SCRIPT COMPLETO CON CONTRASEÑA PERSONALIZABLE -->
     <script>
         const token = localStorage.getItem('token');
         const user = JSON.parse(localStorage.getItem('user'));
@@ -268,7 +272,7 @@
                 
                 document.getElementById('totalMembers').textContent = users.length;
 
-                // 2. Lógica del Dropdown "Inteligente" (CORRECCIÓN AQUÍ)
+                // 2. Lógica del Dropdown "Inteligente"
                 const select = document.getElementById('regParent');
                 select.innerHTML = ''; // Limpiar
 
@@ -288,7 +292,7 @@
                     myOption.textContent = `${user.name} (Dueño)`;
                     select.appendChild(myOption);
 
-                    // Agregar separador visual (opcional)
+                    // Agregar separador visual
                     const separator = document.createElement('option');
                     separator.disabled = true;
                     separator.textContent = "────────────────";
@@ -296,7 +300,6 @@
 
                     // Agregar al resto de la red
                     users.forEach(u => {
-                        // No te agregues a ti mismo dos veces si ya estás en la lista de users
                         if(u.id !== user.id) {
                             const option = document.createElement('option');
                             option.value = u.id;
@@ -401,7 +404,7 @@
             }
         }
 
-        // Registrar Usuario
+        // Registrar Usuario (CON CONTRASEÑA PERSONALIZABLE)
         async function registerUser() {
             const parentId = document.getElementById('regParent').value;
             if(!parentId) return alert('Error: No se ha seleccionado un patrocinador.');
@@ -409,12 +412,12 @@
             const body = {
                 name: document.getElementById('regName').value,
                 email: document.getElementById('regEmail').value,
+                password: document.getElementById('regPass').value, // CONTRASEÑA DEL CAMPO
                 telefono: document.getElementById('regPhone').value,
-                password: 'jcpro2026',
                 cedula: document.getElementById('regCedula').value
             };
 
-            if(!body.name || !body.email) return alert('Faltan datos obligatorios');
+            if(!body.name || !body.email || !body.password) return alert('Faltan datos obligatorios (Nombre, Correo o Contraseña)');
 
             try {
                 const res = await fetch(`/api/admin/users/${parentId}/referido`, {
@@ -424,12 +427,16 @@
                 });
                 
                 if(res.ok) {
-                    alert('✅ Miembro registrado exitosamente bajo tu red.');
-                    loadData(); // Recargar para ver al nuevo miembro en la lista
+                    alert('✅ Miembro registrado exitosamente.');
+                    loadData(); 
+                    
+                    // Limpiar formulario pero MANTENER la contraseña por defecto para el siguiente
                     document.getElementById('regName').value = '';
                     document.getElementById('regEmail').value = '';
                     document.getElementById('regPhone').value = '';
                     document.getElementById('regCedula').value = '';
+                    // Opcional: Cambiar la contraseña por defecto si quieres variar
+                    // document.getElementById('regPass').value = 'NuevaPass123!'; 
                 } else {
                     const data = await res.json();
                     alert('Error: ' + data.error);
