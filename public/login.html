@@ -1,39 +1,52 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>JC PRO - Iniciar Sesión</title>
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JC PRO - Iniciar Sesión</title>
+    <style>
+        body { background: #0f0f0f; color: white; font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .login-box { background: #1a1a1a; padding: 2rem; border-radius: 10px; border: 1px solid #D4AF37; width: 300px; text-align: center; }
+        h1 { color: #D4AF37; margin-bottom: 1.5rem; }
+        input { width: 100%; padding: 10px; margin-bottom: 10px; background: #333; border: 1px solid #555; color: white; box-sizing: border-box; border-radius: 5px; }
+        button { width: 100%; padding: 10px; background: #D4AF37; border: none; color: black; font-weight: bold; cursor: pointer; border-radius: 5px; }
+        #error { color: red; margin-top: 10px; font-size: 0.9rem; }
+    </style>
 </head>
-<body class="login-body">
-  <div class="login-container">
+<body>
     <div class="login-box">
-      <div class="logo">
-        <div class="logo-icon"><i class="fas fa-crown"></i></div>
         <h1>JC PRO</h1>
-        <p>Red de Mercadeo Premium</p>
-      </div>
-      <form id="loginForm">
-        <div class="form-group">
-          <label for="email"><i class="fas fa-envelope"></i> Correo Electrónico</label>
-          <input type="email" id="email" required placeholder="tu@correo.com">
-        </div>
-        <div class="form-group">
-          <label for="password"><i class="fas fa-lock"></i> Contraseña</label>
-          <input type="password" id="password" required placeholder="••••••••">
-        </div>
-        <button type="submit" class="btn-primary">
-          <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
-        </button>
-        <div id="errorMessage" class="error-message"></div>
-      </form>
-      <div class="login-footer">
-        <p>© 2026 JC PRO. Todos los derechos reservados.</p>
-      </div>
+        <input type="email" id="email" placeholder="Correo electrónico">
+        <input type="password" id="password" placeholder="Contraseña">
+        <button onclick="login()">INICIAR SESIÓN</button>
+        <div id="error"></div>
     </div>
-  </div>
-  <script src="js/login.js"></script>
+
+    <script>
+        async function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('error');
+            
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+                
+                if (res.ok) {
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    window.location.href = data.user.isAdmin ? '/admin.html' : '/dashboard.html';
+                } else {
+                    errorDiv.textContent = data.error;
+                }
+            } catch (e) {
+                errorDiv.textContent = 'Error de conexión. Espera 30s y recarga.';
+            }
+        }
+    </script>
 </body>
 </html>
