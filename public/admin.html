@@ -142,6 +142,7 @@
                     <h2><i class="fas fa-user-plus"></i> Registro Rápido</h2>
                     <input type="text" id="regName" placeholder="Nombre Completo">
                     <input type="email" id="regEmail" placeholder="Correo Electrónico">
+                    <input type="tel" id="regPhone" placeholder="Número Celular"> <!-- CAMPO AÑADIDO -->
                     <input type="text" id="regCedula" placeholder="Cédula / ID">
                     <select id="regParent">
                         <option value="">Cargando patrocinadores...</option>
@@ -176,6 +177,7 @@
                             <tr>
                                 <th>Nombre</th>
                                 <th>Correo</th>
+                                <th>Celular</th> <!-- COLUMNA AÑADIDA -->
                                 <th>Cédula</th>
                                 <th>Patrocinador</th>
                                 <th>Fecha Registro</th>
@@ -263,12 +265,13 @@
                 select.innerHTML = '<option value="">Seleccionar Patrocinador...</option>' + 
                     users.map(u => `<option value="${u.id}">${u.name}</option>`).join('');
 
-                // Tabla Equipo
+                // Tabla Equipo (CON CELULAR)
                 const teamBody = document.getElementById('teamTable');
                 teamBody.innerHTML = users.map(u => `
                     <tr>
                         <td><b>${u.name}</b></td>
                         <td>${u.email}</td>
+                        <td>${u.telefono || '-'}</td>
                         <td>${u.cedula || '-'}</td>
                         <td>${u.referred_by ? 'Sí' : 'Admin Directo'}</td>
                         <td>${new Date(u.created_at).toLocaleDateString()}</td>
@@ -362,7 +365,7 @@
             }
         }
 
-        // Registrar Usuario
+        // Registrar Usuario (CON CELULAR)
         async function registerUser() {
             const parentId = document.getElementById('regParent').value;
             if(!parentId) return alert('Selecciona un patrocinador');
@@ -370,6 +373,7 @@
             const body = {
                 name: document.getElementById('regName').value,
                 email: document.getElementById('regEmail').value,
+                telefono: document.getElementById('regPhone').value, // CAMPO AÑADIDO
                 password: 'jcpro2026',
                 cedula: document.getElementById('regCedula').value
             };
@@ -388,6 +392,7 @@
                     loadData();
                     document.getElementById('regName').value = '';
                     document.getElementById('regEmail').value = '';
+                    document.getElementById('regPhone').value = ''; // LIMPIAR CAMPO
                     document.getElementById('regCedula').value = '';
                 } else {
                     const data = await res.json();
