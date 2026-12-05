@@ -1,32 +1,37 @@
-document.getElementById('loginForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  
-  const email = document.getElementById('email').value;
-  const password = document.getElementById('password').value;
-  const errorMessage = document.getElementById('errorMessage');
+document.addEventListener('DOMContentLoaded', async () => {
+    const token = localStorage.getItem('token');
+    if (!token) return window.location.href = '/login.html';
 
-  try {
-    const response = await fetch('/api/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password })
-    });
+    try {
+        const res = await fetch('/api/user/data', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        
+        if (!res.ok) throw new Error('Sesión expirada');
+        const data = await res.json();
 
-    const data = await response.json();
+        // Actualizar Rango
+        document.getElementById('rankName').textContent = data.stats.rango.toUpperCase();
+        document.getElementById('rankPct').textContent = data.stats.progreso + '%';
+        document.getElementById('nextRankInfo').textContent = `Faltan ${data.stats.faltan} para ${data.stats.siguiente.toUpperCase()}`;
+        
+        // Animar Círculo
+        const circle = document.getElementById('progCircle');
+        const circumference = 2 * Math.PI * 45; // 283
+        const offset = circumference - (data.stats.progreso / 100) * circumference;
+        circle.style.strokeDashoffset = offset;
 
-    if (response.ok) {
-      localStorage.setItem('token', data.token);
-      localStorage.setItem('user', JSON.stringify(data.user));
+        // Actualizar Finanzas
+        const fmt = (n) => '$' + n.toLocaleString('en-US');
+        document.getElementById('valDirecta').textContent = fmt(data.money.directa);
+        document.getElementById('valIndirecta').textContent = fmt(data.money.indirecta);
+        document.getElementById('valActivacion').textContent = fmt(data.money.activacion);
+        document.getElementById('valRango').textContent = fmt(data.money.rango);
+        document.getElementById('valTotal').textContent = fmt(data.money.total);
 
-      if (data.user.isAdmin) {
-        window.location.href = '/admin.html';
-      } else {
-        window.location.href = '/dashboard.html';
-      }
-    } else {
-      errorMessage.textContent = data.error;
+    } catch (err) {
+        console.error(err);
+        localStorage.clear();
+        window.location.href = '/login.html';
     }
-  } catch (error) {
-    errorMessage.textContent = 'Error de conexión';
-  }
 });

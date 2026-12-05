@@ -1,268 +1,72 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>JC PRO - Mi Panel</title>
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JC PRO | Panel Profesional</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --gold: #D4AF37; --dark: #0f0f0f; --card: #1a1a1a; --text: #e0e0e0; }
+        body { margin: 0; background: var(--dark); color: var(--text); font-family: 'Montserrat', sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        
+        .container { width: 90%; max-width: 1000px; padding: 2rem; }
+        h1 { font-family: 'Cinzel', serif; color: var(--gold); text-align: center; letter-spacing: 2px; margin-bottom: 3rem; }
+        
+        .grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 2rem; }
+        @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+        
+        /* Tarjeta de Rango */
+        .rank-card { background: var(--card); border: 1px solid rgba(212, 175, 55, 0.3); border-radius: 15px; padding: 2rem; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .circle-container { position: relative; width: 180px; height: 180px; margin: 0 auto 1.5rem; }
+        svg { transform: rotate(-90deg); width: 100%; height: 100%; }
+        circle { fill: none; stroke-width: 8; stroke-linecap: round; }
+        .bg-circle { stroke: #333; }
+        .progress-circle { stroke: var(--gold); transition: stroke-dashoffset 1s ease; }
+        .rank-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+        .rank-name { font-family: 'Cinzel', serif; font-size: 1.5rem; color: var(--gold); font-weight: bold; display: block; }
+        .rank-pct { font-size: 2rem; font-weight: 300; display: block; margin-top: 5px; }
+        .next-rank { font-size: 0.8rem; color: #888; margin-top: 1rem; display: block; }
+        
+        /* Tabla Financiera */
+        .finance-card { background: var(--card); border: 1px solid rgba(212, 175, 55, 0.3); border-radius: 15px; padding: 2rem; }
+        .finance-title { font-family: 'Cinzel', serif; color: var(--gold); font-size: 1.2rem; margin-bottom: 1.5rem; border-bottom: 1px solid #333; padding-bottom: 0.5rem; }
+        .row { display: flex; justify-content: space-between; padding: 0.8rem 0; border-bottom: 1px solid #2a2a2a; font-size: 0.9rem; }
+        .row:last-child { border-bottom: none; }
+        .total-row { border-top: 2px solid var(--gold); margin-top: 1rem; padding-top: 1rem; font-weight: bold; font-size: 1.1rem; color: var(--gold); }
+        .label { color: #aaa; }
+        .value { font-weight: 600; }
+    </style>
 </head>
 <body>
-  <div class="app-layout">
-    <aside class="sidebar">
-      <div class="sidebar-header">
-        <div class="logo-icon"><i class="fas fa-crown"></i></div>
-        <h1>JC PRO</h1>
-        <p>Mi Red</p>
-      </div>
-      <nav class="sidebar-nav">
-        <a href="#" class="nav-item active" data-section="dashboard"><i class="fas fa-tachometer-alt"></i><span>Mi Dashboard</span></a>
-        <a href="#" class="nav-item" data-section="equipo"><i class="fas fa-users"></i><span>Mi Equipo</span></a>
-        <a href="#" class="nav-item" data-section="ganancias"><i class="fas fa-wallet"></i><span>Mis Ganancias</span></a>
-        <a href="#" class="nav-item" data-section="logros"><i class="fas fa-trophy"></i><span>Mis Logros</span></a>
-      </nav>
-      <div class="sidebar-footer">
-        <button id="logoutBtn" class="btn-logout"><i class="fas fa-sign-out-alt"></i><span>Cerrar Sesión</span></button>
-      </div>
-    </aside>
-
-    <main class="main-content">
-      <header class="top-header">
-        <div class="header-title">
-          <h2 id="pageTitle">Bienvenido, <span id="userName">Usuario</span></h2>
-          <p id="pageSubtitle">Resumen de tu red de mercadeo</p>
-        </div>
-        <div class="header-actions">
-          <div class="admin-profile">
-            <div class="avatar" id="userAvatar">U</div>
-            <span id="userDisplayName">Usuario</span>
-          </div>
-        </div>
-      </header>
-
-      <div class="content-wrapper">
-        <div id="section-dashboard" class="section-content">
-          <div class="stats-grid">
-            <div class="stat-card">
-              <div class="stat-icon gold"><i class="fas fa-users"></i></div>
-              <div class="stat-content">
-                <h3>Referidos Directos</h3>
-                <div class="stat-number gold-text" id="referidos">0</div>
-                <p class="stat-label">personas en tu red</p>
-              </div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-icon purple"><i class="fas fa-crown"></i></div>
-              <div class="stat-content">
-                <h3>Mi Rango Actual</h3>
-                <div class="stat-number gold-text" id="rango">Sin Rango</div>
-                <p class="stat-label">nivel alcanzado</p>
-              </div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-icon green"><i class="fas fa-dollar-sign"></i></div>
-              <div class="stat-content">
-                <h3>Comisión del Mes</h3>
-                <div class="stat-number green-text" id="comision">$0</div>
-                <p class="stat-label">ganancias este mes</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <h2><i class="fas fa-chart-pie"></i> Progreso de Rangos</h2>
-            </div>
-            <div class="ruleta-navigator">
-              <button class="ruleta-arrow" id="prevRank"><i class="fas fa-chevron-left"></i></button>
-              <div class="ruleta-content">
-                <div class="ruleta-rank-name" id="rankNameDisplay">Sin Rango</div>
-                <div class="ruleta-container">
-                  <div class="ruleta">
-                    <svg width="280" height="280" viewBox="0 0 280 280">
-                      <defs>
-                        <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" style="stop-color:#F4E4A6"/>
-                          <stop offset="50%" style="stop-color:#D4AF37"/>
-                          <stop offset="100%" style="stop-color:#B8941F"/>
-                        </linearGradient>
-                      </defs>
-                      <circle class="ruleta-bg" cx="140" cy="140" r="120"/>
-                      <circle class="ruleta-progress" id="progressCircle" cx="140" cy="140" r="120"/>
+    <div class="container">
+        <h1>JC PRO NETWORK</h1>
+        <div class="grid">
+            <!-- Cuadro de Rango -->
+            <div class="rank-card">
+                <div class="circle-container">
+                    <svg viewBox="0 0 100 100">
+                        <circle class="bg-circle" cx="50" cy="50" r="45"></circle>
+                        <circle class="progress-circle" id="progCircle" cx="50" cy="50" r="45" stroke-dasharray="283" stroke-dashoffset="283"></circle>
                     </svg>
-                    <div class="ruleta-center">
-                      <div class="ruleta-percent" id="porcentaje">0%</div>
-                      <div class="ruleta-label">Completado</div>
+                    <div class="rank-text">
+                        <span class="rank-name" id="rankName">PLATA</span>
+                        <span class="rank-pct" id="rankPct">0%</span>
                     </div>
-                  </div>
                 </div>
-                <div class="ruleta-info">
-                  <p id="faltaTexto">Faltan 0 personas</p>
-                  <p style="margin-top: 10px; font-size: 1.2em; color: var(--gold); font-weight: 700;" id="valorRangoDisplay">$0</p>
-                </div>
-              </div>
-              <button class="ruleta-arrow" id="nextRank"><i class="fas fa-chevron-right"></i></button>
-            </div>
-          </div>
-
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
-            <div class="card">
-              <div class="card-header">
-                <h2><i class="fas fa-user-friends"></i> Mis Referidos</h2>
-                <p>Personas que han ingresado a mi red</p>
-              </div>
-              <div id="referidosList" class="referidos-list">
-                <div class="empty-state"><i class="fas fa-users"></i><p>Aún no tienes referidos</p></div>
-              </div>
+                <span class="next-rank" id="nextRankInfo">Faltan 6 para ORO</span>
             </div>
 
-            <div class="card">
-              <div class="card-header">
-                <h2><i class="fas fa-money-bill-wave"></i> Desglose de Comisiones</h2>
-                <p>Detalle de tus ganancias</p>
-              </div>
-              <div class="comisiones-detail">
-                <div class="comision-item">
-                  <div class="comision-icon"><i class="fas fa-user-plus"></i></div>
-                  <div class="comision-info">
-                    <h4>Ventas Directas</h4>
-                    <p>$25 por cada referido directo</p>
-                  </div>
-                  <div class="comision-value" id="comisionDirecta">$0</div>
-                </div>
-                <div class="comision-item">
-                  <div class="comision-icon"><i class="fas fa-link"></i></div>
-                  <div class="comision-info">
-                    <h4>Ventas Indirectas</h4>
-                    <p>$10 por cada referido de tus referidos</p>
-                  </div>
-                  <div class="comision-value" id="comisionIndirecta">$0</div>
-                </div>
-                <div class="comision-item">
-                  <div class="comision-icon"><i class="fas fa-bolt"></i></div>
-                  <div class="comision-info">
-                    <h4>Bono de Activación</h4>
-                    <p>$4 por cada sub-referido activado</p>
-                  </div>
-                  <div class="comision-value" id="comisionActivacion">$0</div>
-                </div>
-                <div class="comision-total">
-                  <span>Total del Mes:</span>
-                  <strong id="comisionTotal">$0</strong>
-                </div>
-              </div>
+            <!-- Tabla Financiera -->
+            <div class="finance-card">
+                <div class="finance-title">DESGLOSE DE COMISIONES</div>
+                <div class="row"><span class="label">Comisión Directa ($25/ref)</span><span class="value" id="valDirecta">$0</span></div>
+                <div class="row"><span class="label">Comisión Indirecta ($10/ref)</span><span class="value" id="valIndirecta">$0</span></div>
+                <div class="row"><span class="label">Bono Activación ($4/act)</span><span class="value" id="valActivacion">$0</span></div>
+                <div class="row"><span class="label">Bono de Rango Actual</span><span class="value" id="valRango">$0</span></div>
+                <div class="row total-row"><span>TOTAL A PAGAR</span><span id="valTotal">$0</span></div>
             </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <h2><i class="fas fa-trophy"></i> Sistema de Rangos</h2>
-              <p>Alcanza el siguiente nivel para mayores comisiones</p>
-            </div>
-            <div class="rangos-grid">
-              <div class="rango-card rango-plata" id="rank-plata">
-                <i class="fas fa-medal rango-icon"></i>
-                <div class="rango-name">Plata</div>
-                <div class="rango-req">3 referidos - $50</div>
-              </div>
-              <div class="rango-card rango-oro" id="rank-oro">
-                <i class="fas fa-medal rango-icon"></i>
-                <div class="rango-name">Oro</div>
-                <div class="rango-req">10 referidos - $200</div>
-              </div>
-              <div class="rango-card rango-diamante" id="rank-diamante">
-                <i class="fas fa-gem rango-icon"></i>
-                <div class="rango-name">Diamante</div>
-                <div class="rango-req">20 referidos - $500</div>
-              </div>
-              <div class="rango-card rango-elite" id="rank-elite">
-                <i class="fas fa-crown rango-icon"></i>
-                <div class="rango-name">Elite</div>
-                <div class="rango-req">50 referidos - $1,500</div>
-              </div>
-            </div>
-          </div>
         </div>
-
-        <div id="section-equipo" class="section-content" style="display: none;">
-          <div class="card">
-            <div class="card-header">
-              <h2><i class="fas fa-users"></i> Mi Equipo Completo</h2>
-              <p>Todos los miembros de tu red</p>
-            </div>
-            <div id="equipoList" class="referidos-list">
-              <div class="empty-state"><i class="fas fa-users"></i><p>Aún no tienes miembros en tu equipo</p></div>
-            </div>
-          </div>
-        </div>
-
-        <div id="section-ganancias" class="section-content" style="display: none;">
-          <div class="stats-grid">
-            <div class="stat-card">
-              <div class="stat-icon green"><i class="fas fa-dollar-sign"></i></div>
-              <div class="stat-content">
-                <h3>Ganancias del Mes</h3>
-                <div class="stat-number green-text" id="gananciasMes">$0</div>
-              </div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-icon gold"><i class="fas fa-coins"></i></div>
-              <div class="stat-content">
-                <h3>Total Acumulado</h3>
-                <div class="stat-number gold-text" id="gananciasTotal">$0</div>
-              </div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-icon purple"><i class="fas fa-chart-line"></i></div>
-              <div class="stat-content">
-                <h3>Comisión por Referido</h3>
-                <div class="stat-number" id="comisionPorReferido">$25</div>
-              </div>
-            </div>
-          </div>
-          <div class="card">
-            <div class="card-header">
-              <h2><i class="fas fa-history"></i> Historial de Ganancias</h2>
-            </div>
-            <div id="historialGanancias">
-              <div class="empty-state"><i class="fas fa-receipt"></i><p>Aún no hay historial de ganancias</p></div>
-            </div>
-          </div>
-        </div>
-
-        <div id="section-logros" class="section-content" style="display: none;">
-          <div class="card">
-            <div class="card-header">
-              <h2><i class="fas fa-trophy"></i> Mis Logros</h2>
-              <p>Medallas y reconocimientos obtenidos</p>
-            </div>
-            <div class="rangos-grid">
-              <div class="rango-card rango-plata" id="logro-plata">
-                <i class="fas fa-medal rango-icon"></i>
-                <div class="rango-name">Plata</div>
-                <div class="rango-req">3 referidos - $50</div>
-              </div>
-              <div class="rango-card rango-oro" id="logro-oro">
-                <i class="fas fa-medal rango-icon"></i>
-                <div class="rango-name">Oro</div>
-                <div class="rango-req">10 referidos - $200</div>
-              </div>
-              <div class="rango-card rango-diamante" id="logro-diamante">
-                <i class="fas fa-gem rango-icon"></i>
-                <div class="rango-name">Diamante</div>
-                <div class="rango-req">20 referidos - $500</div>
-              </div>
-              <div class="rango-card rango-elite" id="logro-elite">
-                <i class="fas fa-crown rango-icon"></i>
-                <div class="rango-name">Elite</div>
-                <div class="rango-req">50 referidos - $1,500</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </main>
-  </div>
-  <script src="js/dashboard.js"></script>
+    </div>
+    <script src="dashboard.js"></script>
 </body>
 </html>
