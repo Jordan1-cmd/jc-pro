@@ -3,87 +3,178 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JC PRO NetworkMarketing | Panel Profesional</title>
-    
-    <!-- ETIQUETAS SEO PARA GOOGLE -->
-    <meta name="description" content="JC PRO NetworkMarketing - La plataforma líder de mercadeo en red. Gestiona tus comisiones, rangos y equipo profesionalmente. Únete a la red de mercadeo premium.">
-    <meta name="keywords" content="JC PRO, Network Marketing, Mercadeo en Red, Comisiones, Rangos, Negocio Online, Plata, Oro, Diamante">
-    <meta property="og:title" content="JC PRO NetworkMarketing">
-    <meta property="og:description" content="Sistema profesional de gestión de redes de mercadeo.">
-    <meta property="og:type" content="website">
-    
+    <title>JC PRO | Panel de Miembro</title>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
     <style>
-        :root { --gold: #D4AF37; --dark: #0f0f0f; --card: #1a1a1a; --text: #e0e0e0; }
-        body { margin: 0; background: var(--dark); color: var(--text); font-family: 'Montserrat', sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        :root { --gold: #D4AF37; --dark: #0f0f0f; --card: #1a1a1a; --text: #e0e0e0; --sidebar: #141414; }
         
-        .container { width: 90%; max-width: 1000px; padding: 2rem; }
-        h1 { font-family: 'Cinzel', serif; color: var(--gold); text-align: center; letter-spacing: 2px; margin-bottom: 3rem; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--dark); color: var(--text); font-family: 'Montserrat', sans-serif; display: flex; height: 100vh; overflow: hidden; }
+
+        /* SIDEBAR */
+        .sidebar { width: 260px; background: var(--sidebar); border-right: 1px solid #333; display: flex; flex-direction: column; padding: 25px; }
+        .logo { font-family: 'Cinzel', serif; color: var(--gold); font-size: 1.8rem; text-align: center; margin-bottom: 50px; letter-spacing: 3px; }
         
-        .grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 2rem; }
-        @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+        .menu-item { 
+            padding: 16px; margin-bottom: 8px; border-radius: 10px; cursor: pointer; 
+            color: #888; transition: 0.3s; display: flex; align-items: center; gap: 12px; font-weight: 500;
+        }
+        .menu-item:hover, .menu-item.active { background: linear-gradient(90deg, rgba(212,175,55,0.15), transparent); color: var(--gold); border-left: 3px solid var(--gold); }
+        .menu-item i { width: 22px; text-align: center; }
+
+        .logout-btn { margin-top: auto; background: transparent; border: 1px solid #333; color: #888; padding: 12px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; transition: 0.3s; }
+        .logout-btn:hover { border-color: #ff4d4d; color: #ff4d4d; }
+
+        /* MAIN CONTENT */
+        .main-content { flex: 1; padding: 40px; overflow-y: auto; background: radial-gradient(circle at top right, #1a1a1a 0%, #0f0f0f 100%); }
         
-        /* Tarjeta de Rango */
-        .rank-card { background: var(--card); border: 1px solid rgba(212, 175, 55, 0.3); border-radius: 15px; padding: 2rem; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-        .circle-container { position: relative; width: 180px; height: 180px; margin: 0 auto 1.5rem; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+        .page-title { font-family: 'Cinzel', serif; font-size: 2rem; color: white; }
+        .user-profile { display: flex; align-items: center; gap: 15px; background: rgba(255,255,255,0.03); padding: 10px 20px; border-radius: 50px; border: 1px solid #333; }
+        .avatar { width: 40px; height: 40px; background: linear-gradient(135deg, var(--gold), #F2D06B); color: black; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+
+        /* SECCIONES */
+        .section { display: none; animation: slideUp 0.5s ease; }
+        .section.active { display: block; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* TARJETAS Y CÍRCULO */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-bottom: 25px; }
+        .card { background: var(--card); border: 1px solid #333; border-radius: 16px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        
+        h2 { color: var(--gold); font-family: 'Cinzel'; margin-bottom: 25px; font-size: 1.3rem; display: flex; align-items: center; gap: 10px; }
+        
+        /* Círculo de Rango */
+        .rank-container { text-align: center; padding: 20px; }
+        .circle-wrap { position: relative; width: 180px; height: 180px; margin: 0 auto 20px; }
         svg { transform: rotate(-90deg); width: 100%; height: 100%; }
         circle { fill: none; stroke-width: 8; stroke-linecap: round; }
         .bg-circle { stroke: #333; }
         .progress-circle { stroke: var(--gold); transition: stroke-dashoffset 1s ease; }
         .rank-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
-        .rank-name { font-family: 'Cinzel', serif; font-size: 1.5rem; color: var(--gold); font-weight: bold; display: block; }
+        .rank-name { font-family: 'Cinzel'; font-size: 1.5rem; color: var(--gold); font-weight: bold; display: block; }
         .rank-pct { font-size: 2rem; font-weight: 300; display: block; margin-top: 5px; }
-        .next-rank { font-size: 0.8rem; color: #888; margin-top: 1rem; display: block; }
-        
-        /* Tabla Financiera */
-        .finance-card { background: var(--card); border: 1px solid rgba(212, 175, 55, 0.3); border-radius: 15px; padding: 2rem; }
-        .finance-title { font-family: 'Cinzel', serif; color: var(--gold); font-size: 1.2rem; margin-bottom: 1.5rem; border-bottom: 1px solid #333; padding-bottom: 0.5rem; }
-        .row { display: flex; justify-content: space-between; padding: 0.8rem 0; border-bottom: 1px solid #2a2a2a; font-size: 0.9rem; }
+        .next-rank { font-size: 0.8rem; color: #888; margin-top: 10px; display: block; }
+
+        /* Tablas y Finanzas */
+        .row { display: flex; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid #222; font-size: 0.9rem; }
         .row:last-child { border-bottom: none; }
-        .total-row { border-top: 2px solid var(--gold); margin-top: 1rem; padding-top: 1rem; font-weight: bold; font-size: 1.1rem; color: var(--gold); }
+        .total-row { border-top: 2px solid var(--gold); margin-top: 10px; padding-top: 15px; font-weight: bold; font-size: 1.1rem; color: var(--gold); }
         .label { color: #aaa; }
         .value { font-weight: 600; }
         
-        /* Botón Admin */
-        .admin-btn { display: inline-block; margin-top: 20px; padding: 10px 20px; background: #D4AF37; color: black; text-decoration: none; border-radius: 5px; font-weight: bold; text-align: center; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { text-align: left; color: #888; padding: 12px; border-bottom: 1px solid #333; font-size: 0.75rem; text-transform: uppercase; }
+        td { padding: 15px 12px; border-bottom: 1px solid #222; }
+        tr:last-child td { border-bottom: none; }
+
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>JC PRO NETWORK</h1>
-        
-        <!-- BOTÓN PARA IR AL PANEL DE ADMIN (Solo visible si eres admin) -->
-        <div style="text-align: center;">
-            <a href="/admin.html" class="admin-btn">IR AL PANEL DE ADMINISTRACIÓN</a>
-        </div>
-        
-        <div class="grid" style="margin-top: 2rem;">
-            <!-- Cuadro de Rango -->
-            <div class="rank-card">
-                <div class="circle-container">
-                    <svg viewBox="0 0 100 100">
-                        <circle class="bg-circle" cx="50" cy="50" r="45"></circle>
-                        <circle class="progress-circle" id="progCircle" cx="50" cy="50" r="45" stroke-dasharray="283" stroke-dashoffset="283"></circle>
-                    </svg>
-                    <div class="rank-text">
-                        <span class="rank-name" id="rankName">PLATA</span>
-                        <span class="rank-pct" id="rankPct">0%</span>
-                    </div>
-                </div>
-                <span class="next-rank" id="nextRankInfo">Faltan 6 para ORO</span>
-            </div>
 
-            <!-- Tabla Financiera -->
-            <div class="finance-card">
-                <div class="finance-title">DESGLOSE DE COMISIONES</div>
-                <div class="row"><span class="label">Comisión Directa ($25/ref)</span><span class="value" id="valDirecta">$0</span></div>
-                <div class="row"><span class="label">Comisión Indirecta ($10/ref)</span><span class="value" id="valIndirecta">$0</span></div>
-                <div class="row"><span class="label">Bono Activación ($4/act)</span><span class="value" id="valActivacion">$0</span></div>
-                <div class="row"><span class="label">Bono de Rango Actual</span><span class="value" id="valRango">$0</span></div>
-                <div class="row total-row"><span>TOTAL A PAGAR</span><span id="valTotal">$0</span></div>
+    <!-- MENÚ LATERAL DEL CLIENTE -->
+    <div class="sidebar">
+        <div class="logo">JC PRO</div>
+        
+        <div class="menu-item active" onclick="showSection('dashboard', this)">
+            <i class="fas fa-chart-pie"></i> Mi Resumen
+        </div>
+        <div class="menu-item" onclick="showSection('team', this)">
+            <i class="fas fa-users"></i> Mi Equipo
+        </div>
+        <div class="menu-item" onclick="showSection('finance', this)">
+            <i class="fas fa-wallet"></i> Mis Ganancias
+        </div>
+
+        <button class="logout-btn" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+        </button>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div class="main-content">
+        <div class="top-bar">
+            <div class="page-title" id="pageTitle">Mi Resumen</div>
+            <div class="user-profile">
+                <div class="avatar" id="userAvatar">U</div>
+                <span id="userName">Usuario</span>
             </div>
         </div>
+
+        <!-- SECCIÓN 1: RESUMEN (RANGO + FINANZAS RÁPIDAS) -->
+        <div id="dashboard" class="section active">
+            <div class="grid-2">
+                <!-- Tarjeta de Rango -->
+                <div class="card rank-container">
+                    <h2><i class="fas fa-trophy"></i> Mi Rango Actual</h2>
+                    <div class="circle-wrap">
+                        <svg viewBox="0 0 100 100">
+                            <circle class="bg-circle" cx="50" cy="50" r="45"></circle>
+                            <circle class="progress-circle" id="progCircle" cx="50" cy="50" r="45" stroke-dasharray="283" stroke-dashoffset="283"></circle>
+                        </svg>
+                        <div class="rank-text">
+                            <span class="rank-name" id="rankName">SIN RANGO</span>
+                            <span class="rank-pct" id="rankPct">0%</span>
+                        </div>
+                    </div>
+                    <span class="next-rank" id="nextRankInfo">Faltan 3 para PLATA</span>
+                </div>
+
+                <!-- Tarjeta de Resumen Financiero -->
+                <div class="card">
+                    <h2><i class="fas fa-money-bill-wave"></i> Resumen de Ganancias</h2>
+                    <div class="row"><span class="label">Comisión Directa</span><span class="value" id="valDirecta">$0</span></div>
+                    <div class="row"><span class="label">Comisión Indirecta</span><span class="value" id="valIndirecta">$0</span></div>
+                    <div class="row"><span class="label">Bono Activación</span><span class="value" id="valActivacion">$0</span></div>
+                    <div class="row"><span class="label">Bono de Rango</span><span class="value" id="valRango">$0</span></div>
+                    <div class="row total-row"><span>TOTAL ACUMULADO</span><span id="valTotal">$0</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 2: MI EQUIPO (Aquí verán a quienes tú registres bajo ellos) -->
+        <div id="team" class="section">
+            <div class="card">
+                <h2><i class="fas fa-address-book"></i> Personas en mi Red</h2>
+                <p style="color:#888; margin-bottom:20px;">Estas son las personas que has referido directamente.</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Correo</th>
+                            <th>Celular</th>
+                            <th>Fecha de Registro</th>
+                        </tr>
+                    </thead>
+                    <tbody id="referidosList">
+                        <tr><td colspan="4" style="text-align:center; padding:30px; color:#666">Aún no tienes referidos directos</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 3: MIS GANANCIAS (DETALLE) -->
+        <div id="finance" class="section">
+            <div class="card">
+                <h2><i class="fas fa-file-invoice-dollar"></i> Desglose Detallado</h2>
+                <p style="color:#888; margin-bottom:20px;">Detalle completo de cómo se calculan tus ganancias este mes.</p>
+                <div class="row"><span class="label">Referidos Directos Activos</span><span class="value" id="countDirectos">0</span></div>
+                <div class="row"><span class="label">Valor por Referido Directo</span><span class="value">$25.00</span></div>
+                <div class="row"><span class="label">Subtotal Directos</span><span class="value" id="subDirectos">$0</span></div>
+                <hr style="border:0; border-top:1px solid #333; margin:15px 0;">
+                <div class="row"><span class="label">Referidos Indirectos (Nivel 2)</span><span class="value" id="countIndirectos">0</span></div>
+                <div class="row"><span class="label">Valor por Referido Indirecto</span><span class="value">$10.00</span></div>
+                <div class="row"><span class="label">Subtotal Indirectos</span><span class="value" id="subIndirectos">$0</span></div>
+                <hr style="border:0; border-top:1px solid #333; margin:15px 0;">
+                <div class="row"><span class="label">Bono por Rango Actual</span><span class="value" id="valRangoDetail">$0</span></div>
+                <div class="row total-row"><span>TOTAL A PAGAR</span><span id="valTotalDetail">$0</span></div>
+            </div>
+        </div>
+
     </div>
+
     <script src="dashboard.js"></script>
 </body>
 </html>
