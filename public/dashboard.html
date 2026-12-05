@@ -3,7 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JC PRO | Panel Profesional</title>
+    <title>JC PRO NetworkMarketing | Panel Profesional</title>
+    
+    <!-- ETIQUETAS SEO PARA GOOGLE -->
+    <meta name="description" content="JC PRO NetworkMarketing - La plataforma líder de mercadeo en red. Gestiona tus comisiones, rangos y equipo profesionalmente. Únete a la red de mercadeo premium.">
+    <meta name="keywords" content="JC PRO, Network Marketing, Mercadeo en Red, Comisiones, Rangos, Negocio Online, Plata, Oro, Diamante">
+    <meta property="og:title" content="JC PRO NetworkMarketing">
+    <meta property="og:description" content="Sistema profesional de gestión de redes de mercadeo.">
+    <meta property="og:type" content="website">
+    
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
     <style>
         :root { --gold: #D4AF37; --dark: #0f0f0f; --card: #1a1a1a; --text: #e0e0e0; }
@@ -35,12 +43,21 @@
         .total-row { border-top: 2px solid var(--gold); margin-top: 1rem; padding-top: 1rem; font-weight: bold; font-size: 1.1rem; color: var(--gold); }
         .label { color: #aaa; }
         .value { font-weight: 600; }
+        
+        /* Botón Admin */
+        .admin-btn { display: inline-block; margin-top: 20px; padding: 10px 20px; background: #D4AF37; color: black; text-decoration: none; border-radius: 5px; font-weight: bold; text-align: center; }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>JC PRO NETWORK</h1>
-        <div class="grid">
+        
+        <!-- BOTÓN PARA IR AL PANEL DE ADMIN (Solo visible si eres admin) -->
+        <div style="text-align: center;">
+            <a href="/admin.html" class="admin-btn">IR AL PANEL DE ADMINISTRACIÓN</a>
+        </div>
+        
+        <div class="grid" style="margin-top: 2rem;">
             <!-- Cuadro de Rango -->
             <div class="rank-card">
                 <div class="circle-container">
