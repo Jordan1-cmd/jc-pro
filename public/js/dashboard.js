@@ -1,65 +1,87 @@
-// dashboard.js - Versión Definitiva para Clientes
+// dashboard.js - Versión Blindada Anti-Errores
 
-document.addEventListener('DOMContentLoaded', async () => {
+document.addEventListener('DOMContentLoaded', () => {
+    console.log('✅ Dashboard cargado correctamente');
+    
     const token = localStorage.getItem('token');
     const user = JSON.parse(localStorage.getItem('user'));
     
-    // Seguridad: Si no hay sesión, redirigir al login
-    if (!token || !user) return window.location.href = '/login.html';
+    // 1. Verificación de sesión segura
+    if (!token || !user) {
+        console.warn('⚠️ No hay sesión activa, redirigiendo...');
+        window.location.href = '/login.html';
+        return; // DETENER ejecución aquí
+    }
 
-    // Inicializar Perfil en la barra superior
-    document.getElementById('userName').textContent = user.name;
-    document.getElementById('userAvatar').textContent = user.name.charAt(0).toUpperCase();
+    // 2. Inicializar perfil (con verificación de elementos)
+    const userNameEl = document.getElementById('userName');
+    const userAvatarEl = document.getElementById('userAvatar');
+    
+    if(userNameEl) userNameEl.textContent = user.name || 'Usuario';
+    if(userAvatarEl) userAvatarEl.textContent = (user.name || 'U').charAt(0).toUpperCase();
 
+    // 3. Cargar datos iniciales
+    loadAllData();
+});
+
+// Función principal de carga de datos
+async function loadAllData() {
+    const token = localStorage.getItem('token');
     try {
-        // 1. Cargar Datos Financieros y de Rango
+        console.log('📡 Cargando datos del usuario...');
+        
+        // Obtener datos financieros y de rango
         const res = await fetch('/api/user/data', { 
             headers: { 'Authorization': `Bearer ${token}` } 
         });
         
-        if (!res.ok) throw new Error('Sesión expirada o error de servidor');
+        if (!res.ok) throw new Error(`Error HTTP: ${res.status}`);
         const data = await res.json();
-
-        // Actualizar UI de Rango
-        document.getElementById('rankName').textContent = data.stats.rango.toUpperCase();
-        document.getElementById('rankPct').textContent = data.stats.progreso + '%';
-        document.getElementById('nextRankInfo').textContent = `Faltan ${data.stats.faltan} para ${data.stats.siguiente.toUpperCase()}`;
         
-        // Animar Círculo de Progreso
-        const circle = document.getElementById('progCircle');
-        const circumference = 2 * Math.PI * 45; // Radio 45
+        console.log('✅ Datos recibidos:', data);
+        updateDashboardUI(data);
+        
+        // Cargar referidos inmediatamente
+        await loadReferidos();
+        
+    } catch (err) {
+        console.error('❌ Error cargando datos:', err);
+        alert('No se pudieron cargar los datos. Por favor recarga la página.');
+    }
+}
+
+// Actualizar toda la interfaz con los datos recibidos
+function updateDashboardUI(data) {
+    // Rango
+    safeSetText('rankName', data.stats.rango.toUpperCase());
+    safeSetText('rankPct', data.stats.progreso + '%');
+    safeSetText('nextRankInfo', `Faltan ${data.stats.faltan} para ${data.stats.siguiente.toUpperCase()}`);
+    
+    // Animar círculo
+    const circle = document.getElementById('progCircle');
+    if(circle) {
+        const circumference = 2 * Math.PI * 45;
         const offset = circumference - (data.stats.progreso / 100) * circumference;
         circle.style.strokeDashoffset = offset;
-
-        // Actualizar Finanzas (Resumen y Detalle)
-        const fmt = (n) => '$' + n.toLocaleString('en-US');
-        
-        // Resumen
-        document.getElementById('valDirecta').textContent = fmt(data.money.directa);
-        document.getElementById('valIndirecta').textContent = fmt(data.money.indirecta);
-        document.getElementById('valActivacion').textContent = fmt(data.money.activacion);
-        document.getElementById('valRango').textContent = fmt(data.money.rango);
-        document.getElementById('valTotal').textContent = fmt(data.money.total);
-
-        // Detalle
-        document.getElementById('countDirectos').textContent = data.stats.referidos;
-        document.getElementById('subDirectos').textContent = fmt(data.money.directa);
-        document.getElementById('subIndirectos').textContent = fmt(data.money.indirecta);
-        document.getElementById('valRangoDetail').textContent = fmt(data.money.rango);
-        document.getElementById('valTotalDetail').textContent = fmt(data.money.total);
-
-        // 2. Cargar Lista de Referidos (Mi Equipo) INMEDIATAMENTE
-        await loadReferidos();
-
-    } catch (err) {
-        console.error('Error inicial:', err);
-        alert('Error al cargar datos. Por favor inicia sesión nuevamente.');
-        localStorage.clear();
-        window.location.href = '/login.html';
     }
-});
 
-// Función para cargar el equipo del cliente
+    // Finanzas
+    const fmt = (n) => '$' + n.toLocaleString('en-US');
+    safeSetText('valDirecta', fmt(data.money.directa));
+    safeSetText('valIndirecta', fmt(data.money.indirecta));
+    safeSetText('valActivacion', fmt(data.money.activacion));
+    safeSetText('valRango', fmt(data.money.rango));
+    safeSetText('valTotal', fmt(data.money.total));
+    
+    // Detalle financiero
+    safeSetText('countDirectos', data.stats.referidos.toString());
+    safeSetText('subDirectos', fmt(data.money.directa));
+    safeSetText('subIndirectos', fmt(data.money.indirecta));
+    safeSetText('valRangoDetail', fmt(data.money.rango));
+    safeSetText('valTotalDetail', fmt(data.money.total));
+}
+
+// Cargar lista de referidos
 async function loadReferidos() {
     const token = localStorage.getItem('token');
     try {
@@ -71,6 +93,7 @@ async function loadReferidos() {
         const referidos = await res.json();
         
         const tbody = document.getElementById('referidosList');
+        if(!tbody) return; // Si no existe la tabla, salir
         
         if (!referidos || referidos.length === 0) {
             tbody.innerHTML = `
@@ -88,8 +111,8 @@ async function loadReferidos() {
             const date = r.created_at ? new Date(r.created_at).toLocaleDateString() : '-';
             return `
                 <tr>
-                    <td><b>${r.name}</b></td>
-                    <td>${r.email}</td>
+                    <td><b>${r.name || 'Sin nombre'}</b></td>
+                    <td>${r.email || '-'}</td>
                     <td>${r.telefono || '-'}</td>
                     <td>${date}</td>
                 </tr>
@@ -97,36 +120,65 @@ async function loadReferidos() {
         }).join('');
         
     } catch (error) { 
-        console.error('Error cargando referidos:', error);
-        document.getElementById('referidosList').innerHTML = '<tr><td colspan="4" style="text-align:center; color:red">Error al cargar equipo</td></tr>';
+        console.error('❌ Error cargando referidos:', error);
+        const tbody = document.getElementById('referidosList');
+        if(tbody) tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:red">Error al cargar equipo</td></tr>';
     }
 }
 
-// --- SISTEMA DE NAVEGACIÓN (PESTAÑAS) ---
-function showSection(id, element) {
-    // Ocultar todas las secciones
-    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+// --- SISTEMA DE NAVEGACIÓN ROBUSTO ---
+function showSection(sectionId, menuElement) {
+    console.log(`🔄 Cambiando a sección: ${sectionId}`);
     
-    // Mostrar la seleccionada
-    const target = document.getElementById(id);
-    if(target) target.classList.add('active');
+    // Ocultar TODAS las secciones
+    document.querySelectorAll('.section').forEach(section => {
+        section.classList.remove('active');
+    });
     
-    // Actualizar menú activo
-    document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
-    if(element) element.classList.add('active');
-
-    // Cambiar título de la página
+    // Mostrar la sección objetivo
+    const targetSection = document.getElementById(sectionId);
+    if(targetSection) {
+        targetSection.classList.add('active');
+    } else {
+        console.error(`❌ Sección no encontrada: #${sectionId}`);
+        return;
+    }
+    
+    // Actualizar estado activo del menú
+    document.querySelectorAll('.menu-item').forEach(item => {
+        item.classList.remove('active');
+    });
+    
+    if(menuElement) {
+        menuElement.classList.add('active');
+    }
+    
+    // Actualizar título de página
     const titles = { 
         'dashboard': 'Mi Resumen', 
         'team': 'Mi Equipo', 
         'finance': 'Mis Ganancias' 
     };
+    
     const titleEl = document.getElementById('pageTitle');
-    if(titleEl && titles[id]) titleEl.textContent = titles[id];
+    if(titleEl && titles[sectionId]) {
+        titleEl.textContent = titles[sectionId];
+    }
 }
 
-// Cerrar Sesión
+// Función auxiliar segura para setText
+function safeSetText(elementId, text) {
+    const el = document.getElementById(elementId);
+    if(el) {
+        el.textContent = text;
+    } else {
+        console.warn(`⚠️ Elemento no encontrado: #${elementId}`);
+    }
+}
+
+// Cerrar sesión
 function logout() {
+    console.log('🔒 Cerrando sesión...');
     localStorage.clear();
     window.location.href = '/login.html';
 }
