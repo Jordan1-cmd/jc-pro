@@ -40,7 +40,7 @@
         .section.active { display: block; }
         @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* TARJETAS DE RESUMEN (NUEVO) */
+        /* TARJETAS DE RESUMEN */
         .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
         .stat-card { background: var(--card); border: 1px solid #333; border-radius: 12px; padding: 20px; position: relative; overflow: hidden; }
         .stat-card::before { content:''; position: absolute; top:0; left:0; width: 4px; height: 100%; background: var(--gold); }
@@ -142,11 +142,14 @@
                     <h2><i class="fas fa-user-plus"></i> Registro Rápido</h2>
                     <input type="text" id="regName" placeholder="Nombre Completo">
                     <input type="email" id="regEmail" placeholder="Correo Electrónico">
-                    <input type="tel" id="regPhone" placeholder="Número Celular"> <!-- CAMPO AÑADIDO -->
+                    <input type="tel" id="regPhone" placeholder="Número Celular">
                     <input type="text" id="regCedula" placeholder="Cédula / ID">
+                    
+                    <!-- AQUÍ APARECERÁS TÚ SIEMPRE PRIMERO -->
                     <select id="regParent">
                         <option value="">Cargando patrocinadores...</option>
                     </select>
+                    
                     <button class="action-btn" onclick="registerUser()">Crear Miembro</button>
                 </div>
                 
@@ -177,7 +180,7 @@
                             <tr>
                                 <th>Nombre</th>
                                 <th>Correo</th>
-                                <th>Celular</th> <!-- COLUMNA AÑADIDA -->
+                                <th>Celular</th>
                                 <th>Cédula</th>
                                 <th>Patrocinador</th>
                                 <th>Fecha Registro</th>
@@ -227,11 +230,15 @@
 
     </div>
 
+    <!-- SCRIPT COMPLETO CON LA CORRECCIÓN DEL PATROCINADOR -->
     <script>
-        // --- SISTEMA COMPLETO ---
         const token = localStorage.getItem('token');
         const user = JSON.parse(localStorage.getItem('user'));
-        if(!token || !user) window.location.href = '/login.html';
+        
+        // Seguridad: Si no hay token o no eres admin, fuera.
+        if(!token || !user || user.email !== 'admin@jcpro.com') {
+            window.location.href = '/login.html';
+        }
 
         document.getElementById('userName').textContent = user.name;
         document.getElementById('userAvatar').textContent = user.name.charAt(0).toUpperCase();
@@ -255,17 +262,51 @@
         // Cargar Datos
         async function loadData() {
             try {
+                // 1. Obtener todos los usuarios
                 const res = await fetch('/api/admin/users', { headers: { 'Authorization': `Bearer ${token}` } });
                 const users = await res.json();
                 
                 document.getElementById('totalMembers').textContent = users.length;
 
-                // Select Patrocinadores
+                // 2. Lógica del Dropdown "Inteligente" (CORRECCIÓN AQUÍ)
                 const select = document.getElementById('regParent');
-                select.innerHTML = '<option value="">Seleccionar Patrocinador...</option>' + 
-                    users.map(u => `<option value="${u.id}">${u.name}</option>`).join('');
+                select.innerHTML = ''; // Limpiar
 
-                // Tabla Equipo (CON CELULAR)
+                // OPCIÓN A: Si NO hay nadie registrado aún, ponerte SOLO a ti.
+                if (users.length === 0) {
+                    const option = document.createElement('option');
+                    option.value = user.id; // TU ID
+                    option.textContent = `${user.name} (Dueño - Raíz)`;
+                    option.selected = true;
+                    select.appendChild(option);
+                } 
+                // OPCIÓN B: Si YA hay gente, ponerte a ti de PRIMERO y luego al resto.
+                else {
+                    // Agregarte a ti primero
+                    const myOption = document.createElement('option');
+                    myOption.value = user.id;
+                    myOption.textContent = `${user.name} (Dueño)`;
+                    select.appendChild(myOption);
+
+                    // Agregar separador visual (opcional)
+                    const separator = document.createElement('option');
+                    separator.disabled = true;
+                    separator.textContent = "────────────────";
+                    select.appendChild(separator);
+
+                    // Agregar al resto de la red
+                    users.forEach(u => {
+                        // No te agregues a ti mismo dos veces si ya estás en la lista de users
+                        if(u.id !== user.id) {
+                            const option = document.createElement('option');
+                            option.value = u.id;
+                            option.textContent = u.name;
+                            select.appendChild(option);
+                        }
+                    });
+                }
+
+                // 3. Tabla Equipo
                 const teamBody = document.getElementById('teamTable');
                 teamBody.innerHTML = users.map(u => `
                     <tr>
@@ -278,7 +319,7 @@
                     </tr>
                 `).join('');
 
-                // Tabla Finanzas
+                // 4. Tabla Finanzas
                 let totalPayout = 0;
                 let pendingCount = 0;
                 const finBody = document.getElementById('financeTable');
@@ -294,7 +335,6 @@
                     const total = directos + bono;
                     totalPayout += total;
                     
-                    // Simulamos estado (en producción vendría de DB)
                     const isPaid = total === 0; 
                     if(!isPaid) pendingCount++;
 
@@ -319,7 +359,6 @@
 
                 finBody.innerHTML = rows || '<tr><td colspan="7" style="text-align:center; padding:30px; color:#666">No hay datos financieros</td></tr>';
                 
-                // Actualizar Stats
                 document.getElementById('totalPayout').textContent = '$' + totalPayout.toLocaleString();
                 document.getElementById('pendingPayments').textContent = pendingCount;
 
@@ -332,7 +371,6 @@
             const filter = input.value.toUpperCase();
             const table = document.getElementById(tableId);
             const tr = table.getElementsByTagName('tr');
-
             for (let i = 1; i < tr.length; i++) {
                 const td = tr[i].getElementsByTagName('td')[colIndex];
                 if (td) {
@@ -351,34 +389,32 @@
             });
         }
 
-        // Marcar como Pagado (Simulación Visual)
+        // Marcar como Pagado
         function markAsPaid(btn, name) {
             if(confirm(`¿Confirmar pago a ${name}?`)) {
                 btn.classList.add('disabled');
                 btn.textContent = 'Completado';
                 btn.parentElement.previousElementSibling.innerHTML = '<div class="status-paid"><i class="fas fa-check-circle"></i> PAGADO</div>';
                 btn.closest('tr').dataset.status = 'paid';
-                
-                // Actualizar contador
                 const pendingEl = document.getElementById('pendingPayments');
                 pendingEl.textContent = Math.max(0, parseInt(pendingEl.textContent) - 1);
             }
         }
 
-        // Registrar Usuario (CON CELULAR)
+        // Registrar Usuario
         async function registerUser() {
             const parentId = document.getElementById('regParent').value;
-            if(!parentId) return alert('Selecciona un patrocinador');
+            if(!parentId) return alert('Error: No se ha seleccionado un patrocinador.');
 
             const body = {
                 name: document.getElementById('regName').value,
                 email: document.getElementById('regEmail').value,
-                telefono: document.getElementById('regPhone').value, // CAMPO AÑADIDO
+                telefono: document.getElementById('regPhone').value,
                 password: 'jcpro2026',
                 cedula: document.getElementById('regCedula').value
             };
 
-            if(!body.name || !body.email) return alert('Faltan datos');
+            if(!body.name || !body.email) return alert('Faltan datos obligatorios');
 
             try {
                 const res = await fetch(`/api/admin/users/${parentId}/referido`, {
@@ -388,20 +424,20 @@
                 });
                 
                 if(res.ok) {
-                    alert('Miembro registrado exitosamente');
-                    loadData();
+                    alert('✅ Miembro registrado exitosamente bajo tu red.');
+                    loadData(); // Recargar para ver al nuevo miembro en la lista
                     document.getElementById('regName').value = '';
                     document.getElementById('regEmail').value = '';
-                    document.getElementById('regPhone').value = ''; // LIMPIAR CAMPO
+                    document.getElementById('regPhone').value = '';
                     document.getElementById('regCedula').value = '';
                 } else {
                     const data = await res.json();
-                    alert(data.error);
+                    alert('Error: ' + data.error);
                 }
-            } catch(e) { alert('Error de conexión'); }
+            } catch(e) { alert('Error de conexión con el servidor'); }
         }
 
-        // Iniciar
+        // Iniciar carga
         loadData();
     </script>
 </body>
