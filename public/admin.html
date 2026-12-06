@@ -168,7 +168,7 @@
             </div>
         </div>
 
-        <!-- SECCIÓN 2: MI EQUIPO -->
+        <!-- SECCIÓN 2: MI EQUIPO (CON BOTÓN ELIMINAR AL LADO DE FECHA) -->
         <div id="team" class="section">
             <div class="card">
                 <h2><i class="fas fa-address-book"></i> Directorio de Miembros</h2>
@@ -188,6 +188,7 @@
                                 <th>Cédula</th>
                                 <th>Patrocinador</th>
                                 <th>Fecha Registro</th>
+                                <th>Acciones</th> <!-- NUEVA COLUMNA PARA ELIMINAR -->
                             </tr>
                         </thead>
                         <tbody id="teamTable"></tbody>
@@ -235,7 +236,7 @@
 
     </div>
 
-    <!-- SCRIPT COMPLETO CON ELIMINACIÓN DE MOROSOS -->
+    <!-- SCRIPT COMPLETO CON ELIMINACIÓN EN MI EQUIPO -->
     <script>
         const token = localStorage.getItem('token');
         const user = JSON.parse(localStorage.getItem('user'));
@@ -310,7 +311,7 @@
                     });
                 }
 
-                // 3. Tabla Equipo (CON NOMBRES DE PATROCINADORES)
+                // 3. Tabla Equipo (CON BOTÓN ELIMINAR AL LADO DE FECHA)
                 const teamBody = document.getElementById('teamTable');
                 teamBody.innerHTML = users.map(u => {
                     // Buscar el nombre del patrocinador
@@ -328,6 +329,11 @@
                         <td>${u.cedula || '-'}</td>
                         <td>${sponsorName}</td>
                         <td>${new Date(u.created_at).toLocaleDateString()}</td>
+                        <td>
+                            <button class="delete-btn" onclick="deleteUser('${u.id}', '${u.name}', '${u.email}')">
+                                <i class="fas fa-trash"></i> Eliminar
+                            </button>
+                        </td>
                     </tr>
                 `}).join('');
 
@@ -386,9 +392,6 @@
                                 ? '<span style="color:#666; font-size:0.75rem">N/A</span>'
                                 : `<button class="pay-btn ${isPaid ? 'disabled' : ''}" onclick="markAsPaid(this, '${u.id}', '${u.name}')">
                                     ${isPaid ? 'Completado' : 'Marcar Pagado'}
-                                   </button>
-                                   <button class="delete-btn" onclick="deleteUser('${u.id}', '${u.name}', '${u.email}')">
-                                     <i class="fas fa-trash"></i> Eliminar
                                    </button>`}
                         </td>
                     </tr>`;
@@ -446,7 +449,7 @@
             }
         }
 
-        // ELIMINAR USUARIO MOROSO
+        // ELIMINAR USUARIO MOROSO (AHORA DESDE MI EQUIPO)
         async function deleteUser(userId, userName, userEmail) {
             if(confirm(`⚠️ ¿Estás seguro de eliminar a ${userName} (${userEmail})?\n\nEsta acción es irreversible:\n- Se borrará su cuenta permanentemente\n- No podrá volver a iniciar sesión\n- Sus referidos quedarán huérfanos`)) {
                 try {
