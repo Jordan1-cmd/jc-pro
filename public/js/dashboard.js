@@ -1,58 +1,104 @@
-// dashboard.js - Versión Blindada Anti-Errores
+// dashboard.js - Versión Profesional con Navegación Garantizada
 
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('✅ Dashboard cargado correctamente');
+    console.log('✅ Sistema JC PRO Cliente Iniciado');
     
     const token = localStorage.getItem('token');
     const user = JSON.parse(localStorage.getItem('user'));
     
-    // 1. Verificación de sesión segura
+    // 1. Verificación de sesión
     if (!token || !user) {
-        console.warn('⚠️ No hay sesión activa, redirigiendo...');
         window.location.href = '/login.html';
-        return; // DETENER ejecución aquí
+        return;
     }
 
-    // 2. Inicializar perfil (con verificación de elementos)
+    // 2. Inicializar Perfil
     const userNameEl = document.getElementById('userName');
     const userAvatarEl = document.getElementById('userAvatar');
-    
-    if(userNameEl) userNameEl.textContent = user.name || 'Usuario';
-    if(userAvatarEl) userAvatarEl.textContent = (user.name || 'U').charAt(0).toUpperCase();
+    if(userNameEl) userNameEl.textContent = user.name || 'Miembro';
+    if(userAvatarEl) userAvatarEl.textContent = (user.name || 'M').charAt(0).toUpperCase();
 
-    // 3. Cargar datos iniciales
+    // 3. Configurar Navegación (Usando addEventListener para máxima compatibilidad)
+    setupNavigation();
+
+    // 4. Cargar Datos Iniciales
     loadAllData();
 });
 
-// Función principal de carga de datos
+// Configuración de Botones de Navegación
+function setupNavigation() {
+    const navMap = {
+        'btn-dashboard': { section: 'dashboard', title: 'Mi Resumen' },
+        'btn-team': { section: 'team', title: 'Mi Equipo' },
+        'btn-finance': { section: 'finance', title: 'Mis Ganancias' }
+    };
+
+    Object.keys(navMap).forEach(btnId => {
+        const btn = document.getElementById(btnId);
+        if(btn) {
+            btn.addEventListener('click', () => {
+                switchSection(navMap[btnId].section, navMap[btnId].title, btn);
+            });
+        }
+    });
+
+    // Botón de Logout
+    const logoutBtn = document.getElementById('btn-logout');
+    if(logoutBtn) {
+        logoutBtn.addEventListener('click', () => {
+            localStorage.clear();
+            window.location.href = '/login.html';
+        });
+    }
+}
+
+// Función Central de Cambio de Sección
+function switchSection(sectionId, titleText, activeBtn) {
+    console.log(`🔄 Navegando a: ${sectionId}`);
+    
+    // Ocultar todas las secciones
+    document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+    
+    // Mostrar la seleccionada
+    const target = document.getElementById(sectionId);
+    if(target) target.classList.add('active');
+    
+    // Actualizar menú activo
+    document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+    if(activeBtn) activeBtn.classList.add('active');
+    
+    // Actualizar título
+    const titleEl = document.getElementById('pageTitle');
+    if(titleEl) titleEl.textContent = titleText;
+
+    // Si entra a "Mi Equipo", recargar datos por seguridad
+    if(sectionId === 'team') {
+        loadReferidos();
+    }
+}
+
+// Carga de Datos Principales
 async function loadAllData() {
     const token = localStorage.getItem('token');
     try {
-        console.log('📡 Cargando datos del usuario...');
-        
-        // Obtener datos financieros y de rango
         const res = await fetch('/api/user/data', { 
             headers: { 'Authorization': `Bearer ${token}` } 
         });
         
-        if (!res.ok) throw new Error(`Error HTTP: ${res.status}`);
+        if (!res.ok) throw new Error('Error de autenticación');
         const data = await res.json();
         
-        console.log('✅ Datos recibidos:', data);
         updateDashboardUI(data);
-        
-        // Cargar referidos inmediatamente
-        await loadReferidos();
+        await loadReferidos(); // Cargar equipo al inicio también
         
     } catch (err) {
         console.error('❌ Error cargando datos:', err);
-        alert('No se pudieron cargar los datos. Por favor recarga la página.');
+        alert('Error de conexión. Por favor recarga la página.');
     }
 }
 
-// Actualizar toda la interfaz con los datos recibidos
+// Actualización de Interfaz
 function updateDashboardUI(data) {
-    // Rango
     safeSetText('rankName', data.stats.rango.toUpperCase());
     safeSetText('rankPct', data.stats.progreso + '%');
     safeSetText('nextRankInfo', `Faltan ${data.stats.faltan} para ${data.stats.siguiente.toUpperCase()}`);
@@ -65,7 +111,6 @@ function updateDashboardUI(data) {
         circle.style.strokeDashoffset = offset;
     }
 
-    // Finanzas
     const fmt = (n) => '$' + n.toLocaleString('en-US');
     safeSetText('valDirecta', fmt(data.money.directa));
     safeSetText('valIndirecta', fmt(data.money.indirecta));
@@ -73,7 +118,6 @@ function updateDashboardUI(data) {
     safeSetText('valRango', fmt(data.money.rango));
     safeSetText('valTotal', fmt(data.money.total));
     
-    // Detalle financiero
     safeSetText('countDirectos', data.stats.referidos.toString());
     safeSetText('subDirectos', fmt(data.money.directa));
     safeSetText('subIndirectos', fmt(data.money.indirecta));
@@ -81,7 +125,7 @@ function updateDashboardUI(data) {
     safeSetText('valTotalDetail', fmt(data.money.total));
 }
 
-// Cargar lista de referidos
+// Carga de Referidos
 async function loadReferidos() {
     const token = localStorage.getItem('token');
     try {
@@ -89,11 +133,11 @@ async function loadReferidos() {
             headers: { 'Authorization': `Bearer ${token}` } 
         });
         
-        if (!res.ok) throw new Error('Error al obtener referidos');
+        if (!res.ok) throw new Error('Error API');
         const referidos = await res.json();
         
         const tbody = document.getElementById('referidosList');
-        if(!tbody) return; // Si no existe la tabla, salir
+        if(!tbody) return;
         
         if (!referidos || referidos.length === 0) {
             tbody.innerHTML = `
@@ -120,65 +164,12 @@ async function loadReferidos() {
         }).join('');
         
     } catch (error) { 
-        console.error('❌ Error cargando referidos:', error);
-        const tbody = document.getElementById('referidosList');
-        if(tbody) tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:red">Error al cargar equipo</td></tr>';
+        console.error('❌ Error referidos:', error);
     }
 }
 
-// --- SISTEMA DE NAVEGACIÓN ROBUSTO ---
-function showSection(sectionId, menuElement) {
-    console.log(`🔄 Cambiando a sección: ${sectionId}`);
-    
-    // Ocultar TODAS las secciones
-    document.querySelectorAll('.section').forEach(section => {
-        section.classList.remove('active');
-    });
-    
-    // Mostrar la sección objetivo
-    const targetSection = document.getElementById(sectionId);
-    if(targetSection) {
-        targetSection.classList.add('active');
-    } else {
-        console.error(`❌ Sección no encontrada: #${sectionId}`);
-        return;
-    }
-    
-    // Actualizar estado activo del menú
-    document.querySelectorAll('.menu-item').forEach(item => {
-        item.classList.remove('active');
-    });
-    
-    if(menuElement) {
-        menuElement.classList.add('active');
-    }
-    
-    // Actualizar título de página
-    const titles = { 
-        'dashboard': 'Mi Resumen', 
-        'team': 'Mi Equipo', 
-        'finance': 'Mis Ganancias' 
-    };
-    
-    const titleEl = document.getElementById('pageTitle');
-    if(titleEl && titles[sectionId]) {
-        titleEl.textContent = titles[sectionId];
-    }
-}
-
-// Función auxiliar segura para setText
-function safeSetText(elementId, text) {
-    const el = document.getElementById(elementId);
-    if(el) {
-        el.textContent = text;
-    } else {
-        console.warn(`⚠️ Elemento no encontrado: #${elementId}`);
-    }
-}
-
-// Cerrar sesión
-function logout() {
-    console.log('🔒 Cerrando sesión...');
-    localStorage.clear();
-    window.location.href = '/login.html';
+// Helper seguro para evitar errores de elementos inexistentes
+function safeSetText(id, text) {
+    const el = document.getElementById(id);
+    if(el) el.textContent = text;
 }
