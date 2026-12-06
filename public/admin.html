@@ -307,54 +307,62 @@
                     });
                 }
 
-                // 3. Tabla Equipo
+                // 3. Tabla Equipo (CON NOMBRES DE PATROCINADORES)
                 const teamBody = document.getElementById('teamTable');
-                teamBody.innerHTML = users.map(u => `
+                teamBody.innerHTML = users.map(u => {
+                    // Buscar el nombre del patrocinador
+                    let sponsorName = 'Admin Directo';
+                    if (u.referred_by) {
+                        const sponsor = users.find(s => s.id === u.referred_by);
+                        sponsorName = sponsor ? sponsor.name : 'Desconocido';
+                    }
+                    
+                    return `
                     <tr>
                         <td><b>${u.name}</b></td>
                         <td>${u.email}</td>
                         <td>${u.telefono || '-'}</td>
                         <td>${u.cedula || '-'}</td>
-                        <td>${u.referred_by ? 'Sí' : 'Admin Directo'}</td>
+                        <td>${sponsorName}</td>
                         <td>${new Date(u.created_at).toLocaleDateString()}</td>
                     </tr>
-                `).join('');
+                `}).join('');
 
-                // 4. Tabla Finanzas CON CÁLCULO DE INDIRECTOS
+                // 4. Tabla Finanzas CON CÁLCULO DE INDIRECTOS Y SIN PAGOS SIN REFERIDOS
                 let totalPayout = 0;
                 let pendingCount = 0;
                 const finBody = document.getElementById('financeTable');
                 
-                // Mapeo rápido para buscar padres
-                const userMap = {};
-                users.forEach(u => userMap[u.id] = u);
-
                 const rows = users.map(u => {
+                    // REGLA: Si no tiene referidos directos, NO cobra nada (ni bono de rango)
+                    const hasDirects = u.referidos > 0;
+                    
                     let bono = 0, rango = 'Sin Rango', badgeClass = '';
-                    if(u.referidos >= 50) { bono = 1500; rango = 'Elite'; badgeClass='badge-elite'; }
-                    else if(u.referidos >= 20) { bono = 500; rango = 'Diamante'; badgeClass='badge-diamante'; }
-                    else if(u.referidos >= 10) { bono = 200; rango = 'Oro'; badgeClass='badge-oro'; }
-                    else if(u.referidos >= 3) { bono = 50; rango = 'Plata'; badgeClass='badge-plata'; }
+                    if(hasDirects) {
+                        if(u.referidos >= 50) { bono = 1500; rango = 'Elite'; badgeClass='badge-elite'; }
+                        else if(u.referidos >= 20) { bono = 500; rango = 'Diamante'; badgeClass='badge-diamante'; }
+                        else if(u.referidos >= 10) { bono = 200; rango = 'Oro'; badgeClass='badge-oro'; }
+                        else if(u.referidos >= 3) { bono = 50; rango = 'Plata'; badgeClass='badge-plata'; }
+                    }
 
-                    const directos = u.referidos * 25;
+                    const directos = hasDirects ? (u.referidos * 25) : 0;
                     
-                    // CALCULAR INDIRECTOS: Buscar cuántos hijos tienen los referidos directos de U
-                    let indirectosCount = 0;
-                    // Nota: Esto asume que 'users' tiene todos los datos. En producción idealmente el backend lo calcula.
-                    // Aquí hacemos un conteo simple en frontend buscando quién tiene referred_by == id de un directo de U
-                    const directIds = users.filter(x => x.referred_by === u.id).map(x => x.id);
-                    indirectosCount = users.filter(x => directIds.includes(x.referred_by)).length;
-                    
-                    const indirectos = indirectosCount * 10;
+                    // CALCULAR INDIRECTOS: Solo si tiene directos
+                    let indirectos = 0;
+                    if(hasDirects) {
+                        const directIds = users.filter(x => x.referred_by === u.id).map(x => x.id);
+                        const indirectosCount = users.filter(x => directIds.includes(x.referred_by)).length;
+                        indirectos = indirectosCount * 10;
+                    }
                     
                     const total = directos + indirectos + bono;
                     totalPayout += total;
                     
-                    // Estado de pago (simulado en localStorage para demo)
+                    // Estado de pago
                     const paidList = JSON.parse(localStorage.getItem('paidUsers') || '[]');
                     const isPaid = paidList.includes(u.id);
                     
-                    if(!isPaid) pendingCount++;
+                    if(!isPaid && total > 0) pendingCount++;
 
                     return `<tr data-status="${isPaid ? 'paid' : 'pending'}">
                         <td><b>${u.name}</b><br><small style="color:#666">${u.email}</small></td>
@@ -364,14 +372,18 @@
                         <td>$${bono.toLocaleString()}</td>
                         <td class="money" style="font-size:1.1rem">$${total.toLocaleString()}</td>
                         <td>
-                            ${isPaid 
-                                ? '<div class="status-paid"><i class="fas fa-check-circle"></i> PAGADO</div>' 
-                                : '<div class="status-pending"><i class="fas fa-clock"></i> PENDIENTE</div>'}
+                            ${total === 0 
+                                ? '<div style="color:#666"><i class="fas fa-minus-circle"></i> SIN ACTIVIDAD</div>' 
+                                : (isPaid 
+                                    ? '<div class="status-paid"><i class="fas fa-check-circle"></i> PAGADO</div>' 
+                                    : '<div class="status-pending"><i class="fas fa-clock"></i> PENDIENTE</div>')}
                         </td>
                         <td>
-                            <button class="pay-btn ${isPaid ? 'disabled' : ''}" onclick="markAsPaid(this, '${u.id}', '${u.name}')">
-                                ${isPaid ? 'Completado' : 'Marcar Pagado'}
-                            </button>
+                            ${total === 0 
+                                ? '<span style="color:#666; font-size:0.75rem">N/A</span>'
+                                : `<button class="pay-btn ${isPaid ? 'disabled' : ''}" onclick="markAsPaid(this, '${u.id}', '${u.name}')">
+                                    ${isPaid ? 'Completado' : 'Marcar Pagado'}
+                                   </button>`}
                         </td>
                     </tr>`;
                 }).join('');
@@ -413,20 +425,17 @@
         // Marcar como Pagado
         function markAsPaid(btn, userId, name) {
             if(confirm(`¿Confirmar pago a ${name}?`)) {
-                // Guardar en localStorage para persistencia simple
                 let paidList = JSON.parse(localStorage.getItem('paidUsers') || '[]');
                 if(!paidList.includes(userId)) {
                     paidList.push(userId);
                     localStorage.setItem('paidUsers', JSON.stringify(paidList));
                 }
                 
-                // Actualizar UI inmediatamente
                 btn.classList.add('disabled');
                 btn.textContent = 'Completado';
                 btn.parentElement.previousElementSibling.innerHTML = '<div class="status-paid"><i class="fas fa-check-circle"></i> PAGADO</div>';
                 btn.closest('tr').dataset.status = 'paid';
                 
-                // Recalcular pendientes
                 loadData();
             }
         }
@@ -455,12 +464,11 @@
                 
                 if(res.ok) {
                     alert('✅ Miembro registrado exitosamente bajo tu red.');
-                    loadData(); // Recargar para ver al nuevo miembro y actualizar comisiones
+                    loadData();
                     document.getElementById('regName').value = '';
                     document.getElementById('regEmail').value = '';
                     document.getElementById('regPhone').value = '';
                     document.getElementById('regCedula').value = '';
-                    // Mantener contraseña por defecto para el siguiente registro
                 } else {
                     const data = await res.json();
                     alert('Error: ' + data.error);
