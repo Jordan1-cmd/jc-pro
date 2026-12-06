@@ -83,9 +83,12 @@
         .status-paid { color: var(--green); font-size: 0.8rem; display: flex; align-items: center; gap: 5px; }
         .status-pending { color: #ffa500; font-size: 0.8rem; display: flex; align-items: center; gap: 5px; }
         
-        .pay-btn { background: transparent; border: 1px solid var(--green); color: var(--green); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.75rem; transition: 0.3s; }
+        .pay-btn { background: transparent; border: 1px solid var(--green); color: var(--green); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.75rem; transition: 0.3s; margin-right: 5px; }
         .pay-btn:hover { background: var(--green); color: black; }
         .pay-btn.disabled { border-color: #444; color: #666; cursor: default; pointer-events: none; }
+        
+        .delete-btn { background: transparent; border: 1px solid var(--red); color: var(--red); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.75rem; transition: 0.3s; }
+        .delete-btn:hover { background: var(--red); color: white; }
 
     </style>
 </head>
@@ -221,7 +224,7 @@
                                 <th>Bono Rango</th>
                                 <th>Total</th>
                                 <th>Estado</th>
-                                <th>Acción</th>
+                                <th>Acciones</th>
                             </tr>
                         </thead>
                         <tbody id="financeTable"></tbody>
@@ -232,7 +235,7 @@
 
     </div>
 
-    <!-- SCRIPT COMPLETO CON LÓGICA FINANCIERA CORREGIDA -->
+    <!-- SCRIPT COMPLETO CON ELIMINACIÓN DE MOROSOS -->
     <script>
         const token = localStorage.getItem('token');
         const user = JSON.parse(localStorage.getItem('user'));
@@ -383,6 +386,9 @@
                                 ? '<span style="color:#666; font-size:0.75rem">N/A</span>'
                                 : `<button class="pay-btn ${isPaid ? 'disabled' : ''}" onclick="markAsPaid(this, '${u.id}', '${u.name}')">
                                     ${isPaid ? 'Completado' : 'Marcar Pagado'}
+                                   </button>
+                                   <button class="delete-btn" onclick="deleteUser('${u.id}', '${u.name}', '${u.email}')">
+                                     <i class="fas fa-trash"></i> Eliminar
                                    </button>`}
                         </td>
                     </tr>`;
@@ -437,6 +443,28 @@
                 btn.closest('tr').dataset.status = 'paid';
                 
                 loadData();
+            }
+        }
+
+        // ELIMINAR USUARIO MOROSO
+        async function deleteUser(userId, userName, userEmail) {
+            if(confirm(`⚠️ ¿Estás seguro de eliminar a ${userName} (${userEmail})?\n\nEsta acción es irreversible:\n- Se borrará su cuenta permanentemente\n- No podrá volver a iniciar sesión\n- Sus referidos quedarán huérfanos`)) {
+                try {
+                    const res = await fetch(`/api/admin/users/${userId}`, {
+                        method: 'DELETE',
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    
+                    if(res.ok) {
+                        alert(`✅ ${userName} ha sido eliminado exitosamente.\nSu correo ya no funciona.`);
+                        loadData(); // Recargar lista
+                    } else {
+                        const data = await res.json();
+                        alert('Error: ' + data.error);
+                    }
+                } catch(e) { 
+                    alert('Error de conexión al eliminar usuario'); 
+                }
             }
         }
 
